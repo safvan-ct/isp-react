@@ -2462,3 +2462,437 @@ footer a:hover {
 .form-range:focus::-webkit-slider-thumb {
     box-shadow: 0 0 0 0.25rem rgba(163, 88, 57, 0.25) !important;
 }
+
+/* =======================================================
+   APP SHELL (phones and tablets, below 992px)
+   Keep this section last: it overrides the rules above.
+   Layers: page bars 1040 < tab bar 1045 < app bar 1060
+           < sheet and lesson drawer 1065 < toast 1100
+   ======================================================= */
+@media (max-width: 991.98px) {
+    :root {
+        --app-bar-h: calc(56px + env(safe-area-inset-top, 0px));
+        --tab-bar-h: calc(60px + env(safe-area-inset-bottom, 0px));
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    .app-content {
+        padding-bottom: var(--tab-bar-h);
+    }
+
+    /* App bar */
+    .navbar-desert {
+        height: var(--app-bar-h);
+        padding: env(safe-area-inset-top, 0px) 0 0 !important;
+    }
+
+    .app-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        width: 100%;
+        height: 56px;
+        padding: 0 0.75rem;
+    }
+
+    .app-bar .brand-wordmark {
+        font-size: 1.9rem;
+    }
+
+    .app-bar-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding-inline: 0.25rem;
+    }
+
+    .app-icon-btn {
+        display: inline-grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--desert-night);
+        font-size: 1.3rem;
+        text-decoration: none;
+    }
+
+    .app-icon-btn:active {
+        background: var(--desert-dune);
+    }
+
+    /* Tab bar */
+    .app-tab-bar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 1045;
+        height: var(--tab-bar-h);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--desert-sand-card);
+        border-top: 1px solid var(--desert-dune);
+    }
+
+    .app-tab-bar-inner {
+        display: flex;
+        height: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .app-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        border: 0;
+        background: transparent;
+        color: var(--desert-muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+    }
+
+    .app-tab i {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 28px;
+        border-radius: 14px;
+        font-size: 1.2rem;
+        transition: background-color 0.2s ease;
+    }
+
+    .app-tab.active {
+        color: var(--desert-terracotta);
+    }
+
+    .app-tab.active i,
+    .app-tab:active i {
+        background: var(--desert-dune);
+    }
+
+    /* "More" sheet */
+    .app-sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1065;
+        background: rgba(31, 27, 22, 0.5);
+    }
+
+    .app-sheet {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 1065;
+        max-width: 560px;
+        max-height: 85vh;
+        margin: 0 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        border-radius: 20px 20px 0 0;
+        background: var(--desert-sand-card);
+        animation: app-sheet-in 0.22s ease-out;
+    }
+
+    .app-sheet-label {
+        color: var(--desert-muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .app-sheet-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 48px;
+        padding: 0 0.9rem;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--desert-night);
+        text-align: start;
+    }
+
+    .app-sheet-row.active {
+        background: var(--desert-sand);
+        color: var(--desert-terracotta);
+        font-weight: 700;
+    }
+
+    /* Bars that stick below the app bar */
+    .sticky-reader-bar,
+    .sticky-filter-bar,
+    .sticky-course-nav,
+    .lms-sub-bar {
+        top: var(--app-bar-h);
+    }
+
+    .sticky-course-nav .container {
+        scrollbar-width: none;
+    }
+
+    .course-nav-link {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .sticky-reader-bar .container > div:first-child,
+    .sticky-reader-bar .container > div:first-child > .position-relative {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .sticky-reader-bar .container > div:first-child > .position-relative > .btn {
+        width: 100%;
+        min-width: 0 !important;
+        max-width: none !important;
+        min-height: 44px;
+    }
+
+    .reader-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .reader-btn .bi {
+        margin: 0 !important;
+    }
+
+    /* Chapter picker and reader options open as sheets above the tab bar.
+       The wide shadow dims the page; the page has its own tap-outside layer. */
+    .surah-select-dropdown,
+    .settings-dropdown {
+        position: fixed;
+        inset: auto 0 var(--tab-bar-h);
+        transform: none;
+        width: 100%;
+        max-width: 560px;
+        max-height: 60vh;
+        margin: 0 auto !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border: 0;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 0 0 200vmax rgba(31, 27, 22, 0.5);
+        animation: app-sheet-in 0.22s ease-out;
+    }
+
+    .surah-select-dropdown .dropdown-item,
+    .settings-dropdown .form-check {
+        min-height: 48px;
+    }
+
+    .settings-dropdown .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0 !important;
+    }
+
+    .settings-dropdown .form-check-input {
+        flex-shrink: 0;
+        margin-top: 0;
+    }
+
+    .settings-dropdown .form-check-label {
+        flex-grow: 1;
+        padding-block: 0.75rem;
+    }
+
+    /* Fixed items sit above the tab bar */
+    .audio-player-bar {
+        bottom: var(--tab-bar-h);
+        padding: 0.6rem 0.25rem;
+    }
+
+    .back-to-top-btn {
+        right: 1rem;
+        bottom: calc(var(--tab-bar-h) + 1rem);
+    }
+
+    .app-content:has(.audio-player-bar) ~ .back-to-top-btn {
+        bottom: calc(var(--tab-bar-h) + 5.5rem);
+    }
+
+    .lms-toast {
+        bottom: var(--tab-bar-h) !important;
+    }
+
+    /* Compact content */
+    .app-content .breadcrumb {
+        display: none;
+    }
+
+    .app-content main.py-4 {
+        padding-top: 1rem !important;
+    }
+
+    .app-content .display-4 {
+        font-size: 2rem;
+    }
+
+    .app-content .display-5,
+    .app-content .display-6 {
+        font-size: 1.5rem;
+    }
+
+    .hero-section {
+        padding: 1.25rem 0;
+    }
+
+    .courses-header-banner,
+    .hadith-header-banner,
+    .surah-header-banner,
+    .book-header-banner,
+    .chapter-banner,
+    .surah-banner,
+    .course-hero-banner {
+        padding: 1.15rem;
+        border-radius: 18px;
+        margin-bottom: 1rem !important;
+    }
+
+    .surah-card,
+    .chapter-card,
+    .book-card {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .app-content .verse-card,
+    .app-content .hadith-card,
+    .app-content .detail-card {
+        padding: 1.15rem;
+        border-radius: 16px;
+    }
+
+    .arch-card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    /* Touch */
+    .surah-card:active,
+    .chapter-card:active,
+    .book-card:active,
+    .lesson-row:active,
+    .lms-nav-item:active {
+        background-color: var(--desert-dune);
+    }
+
+    .filter-btn,
+    .filter-pill-btn {
+        min-height: 44px;
+        flex-shrink: 0;
+    }
+
+    /* iPhones zoom in on a smaller field */
+    .app-content input[type="text"],
+    .app-content textarea,
+    .app-content select {
+        font-size: 16px !important;
+    }
+
+    .detail-card[id] {
+        scroll-margin-top: calc(var(--app-bar-h) + 60px);
+    }
+
+    .courses-filter-row {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .courses-filter-row > div {
+        flex-shrink: 0;
+        overflow: visible !important;
+    }
+
+    /* Lesson page */
+    .lms-title-wrap {
+        min-width: 0;
+    }
+
+    .lms-sub-bar .btn {
+        min-height: 40px;
+        flex-shrink: 0;
+    }
+
+    .lms-sidebar {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        z-index: 1065 !important;
+        overscroll-behavior: contain;
+        padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Closed: no shadow at the screen edge, not reachable by keyboard */
+    .lms-sidebar:not(.open) {
+        visibility: hidden;
+        transition: transform 0.3s ease, visibility 0s 0.3s;
+    }
+
+    .lms-sidebar-backdrop {
+        z-index: 1062;
+    }
+
+    .lms-tab-btn {
+        min-height: 44px;
+    }
+
+    .lms-lesson-actions {
+        flex-direction: row !important;
+        gap: 0.5rem !important;
+    }
+
+    .lms-lesson-actions > * {
+        min-height: 48px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .lms-title-icon {
+        display: none !important;
+    }
+
+    /* Previous and next show only their arrow */
+    .lms-lesson-actions .lms-action-label {
+        display: none;
+    }
+
+    .lms-lesson-actions > :not(:nth-child(2)) {
+        width: 52px !important;
+        flex-shrink: 0;
+        padding-inline: 0 !important;
+    }
+
+    .lms-lesson-actions > :nth-child(2) {
+        padding-inline: 1rem !important;
+    }
+}
+
+@keyframes app-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-sheet,
+    .surah-select-dropdown,
+    .settings-dropdown {
+        animation: none !important;
+    }
+}

@@ -31,7 +31,7 @@ export default function TrackPage() {
     <div className="py-5" style={{ backgroundColor: 'var(--desert-sand)', minHeight: '80vh' }}>
       <div className="container text-start">
         {/* Navigation */}
-        <div className="mb-4">
+        <div className="mb-4 d-none d-lg-block">
           <Link to="/courses" className="btn btn-sm btn-desert-outline px-3 d-flex align-items-center gap-1" style={{ width: 'fit-content' }}>
             <i className="bi bi-arrow-left"></i> All Study Tracks
           </Link>

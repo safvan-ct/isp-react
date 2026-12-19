@@ -1,95 +1,52 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import BrandLogo from "./BrandLogo";
+import { MAIN_LINKS, getScreen, isLinkActive } from "./appNavigation";
 
 export default function Navbar() {
-	const [isOpen, setIsOpen] = useState(false);
 	const { pathname } = useLocation();
-
-	const toggleNavbar = () => setIsOpen(!isOpen);
-	const closeNavbar = () => setIsOpen(false);
-
-	const getActiveProps = (path) => {
-		if (path === "/") {
-			return pathname === "/" ? "active" : "";
-		}
-		if (
-			path === "/courses" &&
-			(pathname.startsWith("/courses") ||
-				pathname.startsWith("/course") ||
-				pathname.startsWith("/learn"))
-		) {
-			return "active";
-		}
-		return pathname.startsWith(path) ? "active" : "";
-	};
+	const { title, backTo } = getScreen(pathname);
 
 	return (
 		<nav className="navbar navbar-expand-lg navbar-desert sticky-top py-1 py-lg-2">
-			<div className="container">
+			{/* App bar (phone, tablet): the links are in BottomNav */}
+			<div className="app-bar d-lg-none">
+				{backTo && (
+					<Link to={backTo} className="app-icon-btn" aria-label="Back">
+						<i className="bi bi-arrow-left"></i>
+					</Link>
+				)}
+				{title ? (
+					<span className="app-bar-title">{title}</span>
+				) : (
+					<Link to="/" className="text-decoration-none" aria-label="Home">
+						<BrandLogo variant="nav" />
+					</Link>
+				)}
+			</div>
+
+			{/* Desktop */}
+			<div className="container d-none d-lg-flex">
 				<Link
 					to="/"
 					className="navbar-brand d-flex flex-column align-items-center py-0 mt-2"
-					onClick={closeNavbar}
 				>
 					<BrandLogo variant="nav" />
 					<span className="brand-slogan mt-2">Islamic learning platform.</span>
 				</Link>
 
-				<button
-					className="navbar-toggler border-0 shadow-none"
-					type="button"
-					onClick={toggleNavbar}
-					aria-expanded={isOpen}
-					aria-label="Toggle navigation"
-				>
-					<i
-						className={`bi ${isOpen ? "bi-x-lg" : "bi-list"} fs-2 text-dark`}
-					></i>
-				</button>
-
-				<div className={`collapse navbar-collapse ${isOpen ? "show" : ""}`}>
+				<div className="collapse navbar-collapse">
 					<ul className="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
-						<li className="nav-item">
-							<Link
-								to="/"
-								className={`nav-link ${getActiveProps("/")}`}
-								onClick={closeNavbar}
-							>
-								<i className="bi bi-house-door"></i>
-								<span>Home</span>
-							</Link>
-						</li>
-						<li className="nav-item">
-							<Link
-								to="/courses"
-								className={`nav-link ${getActiveProps("/courses")}`}
-								onClick={closeNavbar}
-							>
-								<i className="bi bi-mortarboard"></i>
-								<span>Courses</span>
-							</Link>
-						</li>
-						<li className="nav-item">
-							<Link
-								to="/quran"
-								className={`nav-link ${getActiveProps("/quran")}`}
-								onClick={closeNavbar}
-							>
-								<i className="bi bi-book-half"></i>
-								<span>Quran</span>
-							</Link>
-						</li>
-						<li className="nav-item">
-							<Link
-								to="/hadith"
-								className={`nav-link ${getActiveProps("/hadith")}`}
-								onClick={closeNavbar}
-							>
-								<i className="bi bi-chat-left-quote"></i>
-								<span>Hadees</span>
-							</Link>
-						</li>
+						{MAIN_LINKS.map((link) => (
+							<li className="nav-item" key={link.path}>
+								<Link
+									to={link.path}
+									className={`nav-link ${isLinkActive(link.path, pathname) ? "active" : ""}`}
+								>
+									<i className={`bi ${link.icon}`}></i>
+									<span>{link.label}</span>
+								</Link>
+							</li>
+						))}
 					</ul>
 
 					<style>{`
@@ -166,7 +123,6 @@ export default function Navbar() {
 						<Link
 							to="/donate"
 							className="btn d-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm text-decoration-none"
-							onClick={closeNavbar}
 							style={{
 								background:
 									"linear-gradient(135deg, var(--desert-terracotta) 0%, #A04A36 100%)",

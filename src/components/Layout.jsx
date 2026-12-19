@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import BottomNav from "./BottomNav";
 import useScrollToTop from "../hooks/useScrollToTop";
 
 export default function Layout() {
@@ -37,11 +38,16 @@ export default function Layout() {
 
 			<Navbar />
 
-			<main className="flex-grow-1">
+			<main className="app-content flex-grow-1">
 				<Outlet />
 			</main>
 
-			<Footer />
+			{/* On phones and tablets the tab bar takes its place */}
+			<div className="d-none d-lg-block">
+				<Footer />
+			</div>
+
+			<BottomNav />
 
 			{showBackToTop && (
 				<button

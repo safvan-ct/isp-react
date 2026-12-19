@@ -307,7 +307,7 @@ export default function CoursesPage() {
 								scholarship.
 							</p>
 						</div>
-						<div className="col-lg-5 text-lg-end text-start">
+						<div className="col-lg-5 text-lg-end text-start d-none d-lg-block">
 							<div className="d-flex flex-column gap-2 align-items-lg-end">
 								<div
 									className="d-flex align-items-center gap-3 bg-dark bg-opacity-50 p-3 rounded-3 border border-secondary"
@@ -367,7 +367,7 @@ export default function CoursesPage() {
 									</button>
 								)}
 								<button
-									className="btn btn-sm text-white px-3 fw-bold border-0"
+									className="btn btn-sm text-white px-3 fw-bold border-0 d-none d-lg-inline-block"
 									style={{
 										backgroundColor: "var(--desert-terracotta)",
 										borderRadius: "10px",
@@ -378,7 +378,7 @@ export default function CoursesPage() {
 							</div>
 						</div>
 						<div className="col-lg-8 col-xl-8">
-							<div className="d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
+							<div className="courses-filter-row d-flex flex-wrap align-items-center gap-2 justify-content-lg-end">
 								{/* Type / Level Filter Pills */}
 								<div
 									className="d-flex gap-2 overflow-auto pb-1 no-scrollbar flex-nowrap"

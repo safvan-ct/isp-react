@@ -176,7 +176,7 @@ export default function HadithBooksPage() {
 									onChange={(e) => setSearchTerm(e.target.value)}
 								/>
 								<button
-									className="btn btn-sm text-white px-3 fw-bold border-0"
+									className="btn btn-sm text-white px-3 fw-bold border-0 d-none d-lg-inline-block"
 									style={{
 										backgroundColor: "var(--desert-terracotta)",
 										borderRadius: "10px",

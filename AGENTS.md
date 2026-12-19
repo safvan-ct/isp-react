@@ -34,7 +34,8 @@ npm run build                    # writes dist/ (not in git); ask first
 ```
 index.html                         loads Bootstrap, Bootstrap Icons and the fonts from a CDN
 src/app/AppRouter.jsx              all routes
-src/components/                    Layout, Navbar, Footer, BrandLogo, and HomePage
+src/components/                    Layout, Navbar, BottomNav, Footer, BrandLogo, and HomePage
+src/components/appNavigation.js    main links, and title and back link of each screen
 src/features/{quran,hadith,courses}/
     pages/                         one file per screen
     hooks/                         loading state and paging (Quran and Hadith only)
@@ -44,6 +45,7 @@ src/services/apiClient.js          the axios instance
 src/services/siteLanguage.js       the language of the visitor
 src/services/mockData.js           fixed texts for the track pages
 src/styles/global.css              all styles
+public/manifest.webmanifest, icons/  make the site installable; there is no service worker
 public/v2/                         HTML design drafts; the app does not load them
 ```
 
@@ -112,7 +114,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 
 ## 7. Language
 
-- `localStorage.site_language`: `en` (default), `ml` or `hi`. Always use `getSiteLanguage()` and `setSiteLanguage()` from `siteLanguage.js`. The selector is in the footer.
+- `localStorage.site_language`: `en` (default), `ml` or `hi`. Always use `getSiteLanguage()` and `setSiteLanguage()` from `siteLanguage.js`. The selector is in the footer on desktop, and under "More" in the tab bar on phones and tablets (`BottomNav.jsx`).
 - `apiClient` adds `translation=<language>` to every request. A service needs to pass it only to ask for another language.
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
@@ -128,6 +130,10 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - Buttons: `btn-desert-primary`, `btn-desert-outline`.
 - `global.css` is one file with a section per page, such as "QURAN-VS" for the surah page and "LMS LEARNING" for the lesson page. All rules are global, and some classes are defined more than once (`.search-input-group`, `.filter-btn`): search for a class before you change or reuse it.
 - The navbar is fixed at the top of the page, and the bars below it have their own `top` and `z-index`. Check them when you change its height.
+- **Below 992px the site looks like an app**: an app bar with title and back arrow (`Navbar`), a tab bar (`BottomNav`), no footer and no breadcrumbs. Its styles are the section "APP SHELL", which must stay **last** in `global.css`.
+  - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
+  - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
+  - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
 - Every page must work on a phone.
 
 ## 9. Saved in the browser
@@ -158,7 +164,7 @@ Do not build on these as if they worked, and do not describe them as finished.
 
 **New page**
 1. Service function → hook → page in `src/features/{area}/`
-2. Route in `AppRouter.jsx`; link in `Navbar.jsx` or `Footer.jsx` if it needs one
+2. Route in `AppRouter.jsx`; title and back link in `getScreen()` and, for a main area, `MAIN_LINKS` (both in `appNavigation.js`)
 3. Loading, error and empty state
 4. Phone width, Arabic with `dir="rtl"`
 5. Styles in a section of `global.css`, with the colour variables
@@ -179,7 +185,7 @@ Do not build on these as if they worked, and do not describe them as finished.
 | You changed | Update |
 |---|---|
 | A folder, library or command | Sections 1, 2, 3 |
-| A route | Section 5 |
+| A route | Section 5, and `getScreen()` in `appNavigation.js` |
 | A service function, or the API contract | Section 6 |
 | Language handling | Section 7 |
 | A shared class or colour | Section 8 |
@@ -198,7 +204,7 @@ Do not fix these silently: ask the owner first.
 - The number search accepts digits only, so `8 a` is treated as a chapter name.
 
 **Links and data**
-- `/donate` (navbar, course page) and `/courses/view/…` (track page) have no route and lead to the home page.
+- `/donate` (navbar, "More" sheet, course page) and `/courses/view/…` (track page) have no route and lead to the home page.
 - `LearningPage` opens a lesson by its slug alone. Slugs are unique only inside a chapter, so a repeated one can show the lesson of another course.
 - The Google translation of hadiths always assumes English text. When the site language is Malayalam or Hindi, the text it gets is often not English.
 

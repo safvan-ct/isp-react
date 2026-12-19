@@ -466,7 +466,7 @@ export default function LearningPage() {
 			{/* Toast Notification */}
 			{toast && (
 				<div
-					className="position-fixed bottom-0 end-0 p-3"
+					className="lms-toast position-fixed bottom-0 end-0 p-3"
 					style={{ zIndex: 1100 }}
 				>
 					<div
@@ -482,7 +482,7 @@ export default function LearningPage() {
 			{/* Sub-Header Navigation & Progression Bar */}
 			<div className="lms-sub-bar">
 				<div className="container-xl px-2 px-md-3 d-flex align-items-center justify-content-between gap-3">
-					<div className="d-flex align-items-center gap-3">
+					<div className="lms-title-wrap d-flex align-items-center gap-3">
 						<button
 							type="button"
 							className="btn btn-sm btn-light border d-lg-none"
@@ -492,9 +492,9 @@ export default function LearningPage() {
 							<i className="bi bi-list fs-5"></i>
 						</button>
 
-						<div className="d-flex align-items-center gap-2.5">
+						<div className="lms-title-wrap d-flex align-items-center gap-2.5">
 							<div
-								className="rounded-3 d-flex align-items-center justify-content-center text-white shadow-xs flex-shrink-0"
+								className="lms-title-icon rounded-3 d-flex align-items-center justify-content-center text-white shadow-xs flex-shrink-0"
 								style={{
 									width: "38px",
 									height: "38px",
@@ -503,7 +503,7 @@ export default function LearningPage() {
 							>
 								<i className="bi bi-mortarboard fs-5"></i>
 							</div>
-							<div>
+							<div className="lms-title-wrap">
 								<div className="d-flex align-items-center gap-1.5">
 									<span
 										className="badge px-2 py-0.5 rounded-pill text-uppercase fw-bold"
@@ -570,9 +570,10 @@ export default function LearningPage() {
 								border: "1px solid var(--desert-gold)",
 							}}
 							onClick={() => setActiveTab("tutor")}
+							aria-label="Ask AI Ustadh"
 						>
 							<i className="bi bi-stars" style={{ color: "var(--desert-gold)" }}></i>
-							<span>Ask AI Ustadh</span>
+							<span className="d-none d-sm-inline">Ask AI Ustadh</span>
 						</button>
 
 						<Link
@@ -1370,17 +1371,18 @@ export default function LearningPage() {
 
 							{/* Bottom Lesson Pagination Controls */}
 							<div
-								className="mt-4 pt-4 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3"
+								className="lms-lesson-actions mt-4 pt-4 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3"
 								style={{ borderColor: "var(--desert-dune) !important" }}
 							>
 								{prevLesson ? (
 									<Link
 										to={`/learn/${course?.slug || courseId}/${prevLesson.slug}`}
+										aria-label="Previous Lesson"
 										className="btn btn-outline-secondary rounded-3 px-4 py-2.5 d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-center fw-semibold text-dark shadow-xs"
 										style={{ borderColor: "var(--desert-dune)", backgroundColor: "#FFFFFF" }}
 									>
 										<i className="bi bi-arrow-left"></i>
-										<span>Previous Lesson</span>
+										<span className="lms-action-label">Previous Lesson</span>
 									</Link>
 								) : (
 									<button
@@ -1389,7 +1391,7 @@ export default function LearningPage() {
 										disabled
 									>
 										<i className="bi bi-arrow-left"></i>
-										<span>Previous Lesson</span>
+										<span className="lms-action-label">Previous Lesson</span>
 									</button>
 								)}
 
@@ -1409,19 +1411,21 @@ export default function LearningPage() {
 								{nextLesson ? (
 									<Link
 										to={`/learn/${course?.slug || courseId}/${nextLesson.slug}`}
+										aria-label="Next Lesson"
 										className="btn btn-outline-secondary rounded-3 px-4 py-2.5 d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-center fw-semibold text-dark shadow-xs"
 										style={{ borderColor: "var(--desert-dune)", backgroundColor: "#FFFFFF" }}
 									>
-										<span>Next Lesson</span>
+										<span className="lms-action-label">Next Lesson</span>
 										<i className="bi bi-arrow-right"></i>
 									</Link>
 								) : (
 									<Link
 										to={`/course/${course?.slug || courseId}`}
+										aria-label="Complete Course"
 										className="btn btn-desert-primary rounded-3 px-4 py-2.5 d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-center fw-bold text-white shadow-xs"
 									>
 										<i className="bi bi-award-fill"></i>
-										<span>Complete Course</span>
+										<span className="lms-action-label">Complete Course</span>
 									</Link>
 								)}
 							</div>
