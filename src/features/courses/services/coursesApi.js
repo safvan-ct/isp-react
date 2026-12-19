@@ -68,3 +68,24 @@ export const getCourseDetails = async (slug, translation = null) => {
 		throw error;
 	}
 };
+
+/**
+ * Fetch details of a single lesson by slug.
+ *
+ * @param {string} slug - Lesson slug
+ * @param {string|null} translation - Language code for translation (defaults to site language)
+ * @returns {Promise<Object>} Lesson details object
+ */
+export const getLessonDetails = async (slug, translation = null) => {
+	try {
+		const lang = translation || getSiteLanguage() || "en";
+		const params = {
+			translation: lang,
+		};
+		const response = await apiClient.get(`/lessons/${slug}`, { params });
+		return response.data?.data || response.data;
+	} catch (error) {
+		console.error(`Error fetching lesson details for ${slug}:`, error);
+		throw error;
+	}
+};

@@ -1,0 +1,208 @@
+# Islamic Study Portal, website: guide for AI agents
+
+Read this before changing code. It describes the structure, the API that the site reads, the styles and the traps.
+
+**If code and this file disagree, the code is right: fix this file in the same change.** See [section 12](#12-keep-this-file-true).
+
+## 1. What this is
+
+The public website of the portal ("Al-Athar", الأثار): a React 19 single-page app with Vite 8, React Router 7 and axios. Plain JavaScript (`.jsx`), no TypeScript, no state library. The React Compiler is on, so `useMemo` and `useCallback` are rarely needed for speed.
+
+It has three areas: **Quran**, **Hadith** and **Courses**. Visitors do not log in. All content is read from the API of the sister project `../isp-cms` (Laravel, its own git repository), which also has the staff panel where the content is edited.
+
+## 2. Commands and working rules
+
+```bash
+npm install
+npm run dev                      # development server
+npx eslint src/path/File.jsx     # check the changed files
+npm run build                    # writes dist/ (not in git); ask first
+```
+
+`.env` holds one setting, `VITE_API_URL`: the base URL of the API with `/api/v1`. Without it, `http://127.0.0.1:8000/api/v1` is used. Vite reads it at start and at build time, so restart or rebuild after a change. Everything that starts with `VITE_` ends up in the browser: **never put a key or password there**.
+
+**Working rules, set by the project owner:**
+
+- **No browser checks.** No headless browser, screenshots or click-throughs. Say in your report that the screens were not opened.
+- **Ask before any test or build**, and wait for a yes. It counts for that run only. There are no automated tests in this project.
+- **ESLint on the changed files is fine.** The code already has about 30 errors and 7 warnings. Do not add new ones, and do not clean up the old ones in an unrelated change.
+- **Do not commit or push until asked.**
+- **The API is not yours to change from here.** If a page needs a field that the API does not send, say so and let the owner decide.
+
+## 3. Folder map
+
+```
+index.html                         loads Bootstrap, Bootstrap Icons and the fonts from a CDN
+src/app/AppRouter.jsx              all routes
+src/components/                    Layout, Navbar, Footer, BrandLogo, and HomePage
+src/features/{quran,hadith,courses}/
+    pages/                         one file per screen
+    hooks/                         loading state and paging (Quran and Hadith only)
+    services/                      API calls: the only place that uses apiClient
+src/hooks/useScrollToTop.js        scrolls up when the page changes
+src/services/apiClient.js          the axios instance
+src/services/siteLanguage.js       the language of the visitor
+src/services/mockData.js           fixed texts for the track pages
+src/styles/global.css              all styles
+public/v2/                         HTML design drafts; the app does not load them
+```
+
+## 4. The pattern
+
+```
+route → page → hook → service → apiClient → API
+```
+
+| Layer | Does | Does not |
+|---|---|---|
+| Page | Layout, filters, buttons, loading / error / empty states | Call axios or `apiClient` |
+| Hook | `loading`, `loadingMore`, `error`, `nextCursor`, `loadMore` | Build URLs |
+| Service | Parameters, URL, unpacking the answer | Keep state |
+
+**Copy from Quran.** It is the cleanest area: `quranApi.js` turns an API answer into simple objects, `useQuran.js` keeps the state, `QuranPage.jsx` shows it.
+
+- Course pages have no hooks: they call `coursesApi.js` directly. Keep that style for a small change there; give a new screen a hook.
+- Services catch an error only to log it, and then throw it again. The hook or page shows the message.
+- Most files use tabs and double quotes; some older ones use two spaces and single quotes. Follow the file you are in, and never reformat a whole file.
+
+## 5. Routes
+
+| URL | Page | Data |
+|---|---|---|
+| `/` | `HomePage` | Fixed text |
+| `/quran` | `QuranPage` | API |
+| `/quran/:surahSlug` | `SurahPage` | API, audio from `the-quran-project.github.io` |
+| `/hadith` | `HadithBooksPage` | API |
+| `/hadith/:bookId` | `HadithChaptersPage` | API; `bookId` is the **slug** of the book |
+| `/hadith/:bookSlug/:chapterSlug` | `HadithDetailPage` | API |
+| `/courses` | `CoursesPage` | API |
+| `/courses/:trackId` | `TrackPage` | `mockData.js`: `tajweed`, `tafsir`, `arabic`, `hadith-seerah` |
+| `/course/:courseId` | `CourseDetailsPage` | API; `courseId` is the **slug** of the course |
+| `/course/:courseId/:lessonSlug`, `/learn/:courseId`, `/learn/:courseId/:lessonSlug` | `LearningPage` | API |
+| anything else | goes to `/` | – |
+
+`/courses/…` (tracks) and `/course/…` (one course) are different pages. Because unknown addresses go to the home page, a wrong link never shows an error: check that a new link has a route.
+
+## 6. API
+
+The full contract (parameters, fields, errors, limits) is section 8 of `../isp-cms/AGENTS.md`; exact fields are in `../isp-cms/app/Http/Resources/Api/`. Read them before you use a field. GET only, 60 requests per minute per visitor.
+
+| Service function | Endpoint |
+|---|---|
+| `getChapters(cursor, chapterName, revelation)` | `/quran/chapters` |
+| `getMinimalChapters()` | `/quran/chapters?all=1&minimal=1` |
+| `getVerses(chapterSlug, cursor)` | `/quran/chapters/{slug}/verses` |
+| `getHadithBooks(cursor)` | `/hadith/books` |
+| `getHadithChapters(bookSlug, cursor)`, `searchHadithChapters(bookSlug, name)` | `/hadith/books/{slug}/chapters` |
+| `getHadithChaptersMinimal(bookSlug)` | `/hadith/books/{slug}/chapters?all=1&minimal=1` |
+| `getHadiths(bookSlug, chapterSlug, cursor)` | `/hadith/books/{slug}/chapters/{slug}/hadiths` |
+| `getHadithByNumber(bookSlug, number)` | `/hadith/books/{slug}/hadiths/{number}` |
+| `getCourses({cursor, translation, search, type})` | `/courses` |
+| `getCourseDetails(slug)` | `/courses/{slug}` |
+| `getLessonDetails(slug)` | `/lessons/{slug}` |
+
+- **Paging is by cursor.** Pass `meta.next_cursor` as `cursor`. There is no page number and no total. Pages load more on scroll. When you add a batch, drop items whose `id` is already there.
+- A filter in the browser sees only what is loaded so far. Filter through the API where it has a parameter, as `QuranPage` does (with a 300 ms pause while typing). `CoursesPage` and `HadithBooksPage` filter in the browser.
+- **Lists nest differently**: `data` for Quran chapters, hadith books and courses; `chapters.data` for hadith chapters; `verses.data` for verses and hadiths. Hadiths and verses also bring `book` and `chapter`. A single hadith is an array with one item.
+- **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404.
+- With `minimal=1` the name is in `title` and `translation` instead of `translations`.
+- `hadith_number` and `chapter_number` are **text** (`8 a`, `5B`), can repeat in a book, and `hadith_number` can be null. Use `id` as React key and `slug` in links. Never do arithmetic with them.
+- `status` of a hadith is its grading, such as "Sahih".
+- A "module" of a course is a chapter, with `lessons` in it.
+
+## 7. Language
+
+- `localStorage.site_language`: `en` (default), `ml` or `hi`. Always use `getSiteLanguage()` and `setSiteLanguage()` from `siteLanguage.js`. The selector is in the footer.
+- `apiClient` adds `translation=<language>` to every request. A service needs to pass it only to ask for another language.
+- `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
+- Show a text in this order: language of the visitor, English, first one available, the Arabic name.
+- Buttons and headings are English only. There is no translation file.
+- The language buttons on `CoursesPage`, `HadithChaptersPage` and `HadithDetailPage` are something else: they send the loaded texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API.
+
+## 8. Styles
+
+- **Bootstrap 5.3 CSS and Bootstrap Icons** (`bi bi-…`) from a CDN. The JavaScript of Bootstrap is **not** loaded: `data-bs-toggle` does nothing, so open and close menus, modals and accordions with React state.
+- There is no Tailwind. Some classes in the code look like it (`space-y-3`, `gap-1.5`, `max-w-md`) and may do nothing.
+- Colours are variables in `global.css`. Use them, not new hex values: `--desert-sand` (page), `--desert-sand-card`, `--desert-dune` (borders), `--desert-gold`, `--desert-gold-hover`, `--desert-terracotta` (accent), `--desert-night` (text), `--desert-muted`.
+- Arabic text: `className="font-quranic"` (or `var(--font-quranic)`) with `dir="rtl"`.
+- Buttons: `btn-desert-primary`, `btn-desert-outline`.
+- `global.css` is one file with a section per page, such as "QURAN-VS" for the surah page and "LMS LEARNING" for the lesson page. All rules are global, and some classes are defined more than once (`.search-input-group`, `.filter-btn`): search for a class before you change or reuse it.
+- The navbar is fixed at the top of the page, and the bars below it have their own `top` and `z-index`. Check them when you change its height.
+- Every page must work on a phone.
+
+## 9. Saved in the browser
+
+| `localStorage` key | Content |
+|---|---|
+| `site_language` | Language code |
+| `completed_lessons_{courseId}` | Array of lesson slugs |
+| `saved_notes_{courseId}` | Array of `{id, lessonSlug, lessonTitle, text, time}` |
+
+`courseId` is the slug of the course. Nothing is sent to a server. Visitors have data under these names: do not rename or reshape them without reading the old form.
+
+## 10. Looks real, but is not
+
+Do not build on these as if they worked, and do not describe them as finished.
+
+| Screen | What it really does |
+|---|---|
+| AI tutor (`LearningPage`) | Fixed answers after a short wait. No AI, no request |
+| Quiz (`LearningPage`) | Made from the key notes. The first option is always the right one |
+| Lesson audio (`LearningPage`) | A short beep and a message |
+| Bookmarks (Quran, Hadith) | Lost when the page is left |
+| Tafsir (`SurahPage`) | The API has none: a "coming soon" text under the heading "Tafsir Ibn Kathir". The button is switched off in the code |
+| Donations (navbar, `CourseDetailsPage`) | No payment and no `/donate` page. "1,280+ Persons Funded" and "0% Admin Fee" are fixed text |
+| Track pages | Fixed text from `mockData.js` |
+
+## 11. Checklists
+
+**New page**
+1. Service function → hook → page in `src/features/{area}/`
+2. Route in `AppRouter.jsx`; link in `Navbar.jsx` or `Footer.jsx` if it needs one
+3. Loading, error and empty state
+4. Phone width, Arabic with `dir="rtl"`
+5. Styles in a section of `global.css`, with the colour variables
+
+**New field from the API**
+1. Check that the resource in `../isp-cms/app/Http/Resources/Api/` sends it
+2. Quran: add it to the object that `quranApi.js` builds, or it never reaches the page
+3. Handle null and a missing translation
+
+**Before you finish**
+- ESLint on the changed files shows no new problem
+- Every new link has a route
+- No key or password in the code or in a `VITE_` setting
+- The report says that no browser check was done, and whether a build was run
+
+## 12. Keep this file true
+
+| You changed | Update |
+|---|---|
+| A folder, library or command | Sections 1, 2, 3 |
+| A route | Section 5 |
+| A service function, or the API contract | Section 6 |
+| Language handling | Section 7 |
+| A shared class or colour | Section 8 |
+| Something in `localStorage` | Section 9 |
+| Made a placeholder real | Section 10 |
+| Fixed a known issue | Remove it from section 13 |
+
+## 13. Known issues
+
+Do not fix these silently: ask the owner first.
+
+**Hadith pages still expect the old API**
+- Filters, badges and the header use `status`, `group`, `writer` and `life_span` of a book, which the API no longer sends. So every category except "All Collections" is empty, every badge says "Hadith Comp.", and the book header shows no writer.
+- Collections (`/hadith/collections`: Bukhari, Muslim, with the writer) are not used. `/hadith` lists the books of all collections together, such as "Revelation", under the title "Canonical Hadith Collections".
+- A book without chapters opens an empty page: no screen uses `/hadith/books/{slug}/hadiths`, which lists its hadiths.
+- The number search accepts digits only, so `8 a` is treated as a chapter name.
+
+**Links and data**
+- `/donate` (navbar, course page) and `/courses/view/…` (track page) have no route and lead to the home page.
+- `LearningPage` opens a lesson by its slug alone. Slugs are unique only inside a chapter, so a repeated one can show the lesson of another course.
+- The Google translation of hadiths always assumes English text. When the site language is Malayalam or Hindi, the text it gets is often not English.
+
+**Code**
+- `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML from the CMS, without cleaning. The tutor chat does the same with what the visitor types. Never use it for other input.
+- Repeated code: Google translation (three pages), choosing a translation, loading more on scroll, the language listener.
+- Unused: `fetchMockData` in `apiClient.js`, `coursesCatalog` and `courseModules` in `mockData.js`. `README.md` is the text of the Vite template.

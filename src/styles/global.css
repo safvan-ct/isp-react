@@ -600,12 +600,15 @@ footer a:hover {
 }
 
 .lesson-row {
-    padding: 0.9rem 1.25rem;
+    padding: 0.95rem 1.25rem;
     border-bottom: 1px solid var(--desert-sand);
     display: flex;
     align-items: center;
-    justify-content: justify-between;
-    transition: background 0.2s ease;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
 }
 
 .lesson-row:last-child {
@@ -613,7 +616,22 @@ footer a:hover {
 }
 
 .lesson-row:hover {
-    background-color: rgba(247, 243, 235, 0.6);
+    background-color: rgba(237, 225, 206, 0.45);
+    padding-left: 1.45rem;
+}
+
+.lesson-row:hover .bi-chevron-right {
+    transform: translateX(3px);
+    color: var(--desert-terracotta) !important;
+}
+
+.lesson-row:hover .lesson-play-icon-wrapper i {
+    transform: scale(1.15);
+}
+
+.lesson-play-icon-wrapper i {
+    transition: transform 0.2s ease;
+    display: inline-block;
 }
 
 /* Scholar Profile Avatar & Badge */
@@ -1384,150 +1402,252 @@ footer a:hover {
 /* Footer */
 
 /* =======================================================
-   LEARNING PAGE-SPECIFIC STYLES
+/* =======================================================
+/* =======================================================
+   LMS LEARNING PAGE-SPECIFIC STYLES (Fully Responsive)
    ======================================================= */
-/* Navbar Header */
-/* Lesson Workspace Header */
-.lesson-header-card {
-    background: linear-gradient(135deg, #2A241E 0%, #17130F 100%);
-    color: var(--desert-sand);
-    border-radius: 20px;
-    padding: 1.75rem 2rem;
-    border: 1px solid rgba(194, 150, 83, 0.25);
-    position: relative;
-    overflow: hidden;
+.lms-sub-bar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--desert-dune);
+    padding: 0.65rem 1rem;
+    position: sticky;
+    top: 73px;
+    z-index: 1020;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
 }
 
-.lesson-header-card::after {
-    content: "الحُكْمُ الشَّرْعِيُّ";
-    position: absolute;
-    right: 20px;
-    bottom: -20px;
-    font-size: 5.5rem;
-    color: rgba(194, 150, 83, 0.05);
-    font-family: var(--font-quranic);
+@media (max-width: 991.98px) {
+    .lms-sub-bar {
+        top: 60px;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* Sidebar Drawer - Responsive */
+.lms-sidebar {
+    width: 320px;
+    min-width: 320px;
+    max-width: 320px;
+    flex-shrink: 0;
+    background-color: #FFFFFF;
+    border: 1px solid var(--desert-dune);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    position: sticky;
+    top: 130px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+@media (max-width: 991.98px) {
+    .lms-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 300px !important;
+        min-width: 300px !important;
+        max-width: 85vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        border-radius: 0 !important;
+        border-top: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        z-index: 1055 !important;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 0 35px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .lms-sidebar.open {
+        transform: translateX(0) !important;
+    }
+}
+
+.lms-sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(31, 27, 22, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1050;
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 0.3s ease;
 }
 
-/* Interactive Focus Player */
-.video-viewport {
-    height: 400px;
-    background: linear-gradient(135deg, #1F1B16 0%, #0F0D0A 100%);
-    border-radius: 20px;
+.lms-sidebar-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.lms-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+.lms-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.lms-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(194, 150, 83, 0.35);
+    border-radius: 9999px;
+}
+
+.lms-nav-item {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-radius: 0.85rem;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: var(--desert-sand);
-    position: relative;
-    border: 1px solid rgba(194, 150, 83, 0.3);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-}
-
-.btn-play-hero {
-    width: 68px;
-    height: 68px;
-    background: var(--desert-terracotta);
-    color: #fff;
-    border: none;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8rem;
-    box-shadow: 0 0 25px rgba(163, 88, 57, 0.5);
-    transition: transform 0.25s ease;
-}
-
-.btn-play-hero:hover {
-    transform: scale(1.08);
-    background: var(--desert-gold);
-}
-
-/* Proof Cards */
-.quran-proof-card {
-    background: linear-gradient(135deg, #2A241E 0%, #17130F 100%);
-    color: var(--desert-sand);
-    border-radius: 18px;
-    padding: 1.75rem;
-    border: 1px solid rgba(194, 150, 83, 0.3);
-    position: relative;
-    margin-bottom: 1.5rem;
-    overflow: hidden;
-}
-
-.quran-proof-card .quran-arabic-text {
-    font-family: var(--font-quranic);
-    font-size: 2rem;
-    line-height: 2.2;
-    color: #FFFFFF;
-    text-align: right;
-    direction: rtl;
-}
-
-.hadith-proof-card {
-    background: var(--desert-sand-card);
-    border: 1px solid var(--desert-dune);
-    border-left: 5px solid var(--desert-terracotta);
-    border-radius: 18px;
-    padding: 1.75rem;
-    margin-bottom: 1.5rem;
-}
-
-.hadith-arabic-text {
-    font-family: var(--font-quranic);
-    font-size: 1.85rem;
-    line-height: 2.2;
-    color: var(--desert-night);
-    text-align: justify;
-    direction: rtl;
-}
-
-/* Interactive Self-Check Quiz Card */
-.quiz-card {
-    background: var(--desert-sand-card);
-    border: 1px solid var(--desert-dune);
-    border-radius: 18px;
-    padding: 1.75rem;
-    margin-bottom: 1.5rem;
-}
-
-.quiz-option {
-    background: var(--desert-sand);
-    border: 1px solid var(--desert-dune);
-    border-radius: 12px;
-    padding: 0.85rem 1.1rem;
-    margin-bottom: 0.65rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.75rem;
-    transition: all 0.2s ease;
-    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+    color: var(--desert-night);
+    margin-bottom: 0.35rem;
 }
 
-.quiz-option:hover {
-    background: #FFFDF9;
+.lms-nav-item:hover {
+    background-color: rgba(247, 243, 235, 0.8);
+    color: var(--desert-night);
+    border-color: rgba(194, 150, 83, 0.2);
+}
+
+.lms-nav-item.active {
+    background-color: var(--desert-sand);
     border-color: var(--desert-gold);
-    color: var(--desert-terracotta);
+    box-shadow: 0 2px 8px rgba(194, 150, 83, 0.12);
 }
 
-.quiz-option.selected {
-    background: rgba(163, 88, 57, 0.12);
-    border-color: var(--desert-terracotta);
+.lms-meta-card {
+    padding: 1.1rem;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, rgba(245, 238, 226, 0.95) 0%, rgba(237, 225, 206, 0.7) 100%);
+    border: 1px solid rgba(194, 150, 83, 0.35);
+    margin-bottom: 1.25rem;
+}
+
+.lms-spotlight-card {
+    margin-top: 1.5rem;
+    padding: 1.1rem;
+    border-radius: 1rem;
+    background-color: var(--desert-sand);
+    border: 1px solid var(--desert-dune);
+}
+
+.lms-hero-card {
+    background: #FFFFFF;
+    border: 1px solid var(--desert-dune);
+    border-radius: 1.5rem;
+    padding: 2rem 2.25rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+}
+
+@media (max-width: 768px) {
+    .lms-hero-card {
+        border-radius: 1.1rem;
+        padding: 1.25rem 1.1rem;
+    }
+}
+
+.lms-watermark {
+    font-family: var(--font-quranic);
+    position: absolute;
+    right: 15px;
+    top: 5px;
+    font-size: 7.5rem;
+    opacity: 0.04;
+    color: var(--desert-night);
+    pointer-events: none;
+    line-height: 1;
+    user-select: none;
+}
+
+@media (max-width: 768px) {
+    .lms-watermark {
+        font-size: 4.5rem;
+        right: 5px;
+        top: 0;
+        opacity: 0.03;
+    }
+}
+
+/* Tabs Bar with smooth horizontal touch scrolling */
+.lms-tabs-container {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--desert-dune);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 2px;
+    margin-top: 1.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.lms-tabs-container::-webkit-scrollbar {
+    display: none;
+}
+
+.lms-tab-btn {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    background: none;
+    color: var(--desert-muted);
+    border-bottom: 2.5px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.lms-tab-btn:hover {
+    color: var(--desert-night);
+}
+
+.lms-tab-btn.active {
     color: var(--desert-terracotta);
+    border-bottom-color: var(--desert-terracotta);
     font-weight: 700;
 }
 
-/* Vocabulary Chip */
-.vocab-chip {
-    background: rgba(194, 150, 83, 0.12);
-    border: 1px solid rgba(194, 150, 83, 0.3);
-    color: #8C6225;
-    border-radius: 10px;
-    padding: 0.5rem 0.85rem;
-    font-size: 0.85rem;
+.lms-audio-bar {
+    padding: 0.85rem 1.1rem;
+    border-radius: 1rem;
+    background-color: var(--desert-sand);
+    border: 1px solid var(--desert-dune);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.lms-card {
+    background: #FFFFFF;
+    border: 1px solid var(--desert-dune);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+}
+
+@media (max-width: 768px) {
+    .lms-card {
+        border-radius: 1.1rem;
+        padding: 1.25rem 1rem;
+    }
 }
 
 /* Curriculum Accordion Sidebar */

@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1: Introduction to Islam - LMS Portal</title>
+
+  <!-- Google Fonts: Inter for UI & Amiri for authentic Arabic Script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 2.2;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.25);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+    }
+    .glass-effect {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 glass-effect">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="sidebar-toggle-btn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
+            <i class="fa-solid fa-mosque text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Curriculum</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">AI Enhanced</span>
+            </div>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">Module 1: Introduction to Islam</h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action items: Progress Widget & Theme Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Progress Bar Mini Widget -->
+        <div class="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Progress</span>
+          <div class="w-20 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+            <div id="header-progress-fill" class="bg-emerald-500 h-full rounded-full transition-all duration-500 w-0"></div>
+          </div>
+          <span id="header-progress-text" class="font-semibold text-emerald-600 dark:text-emerald-400">0%</span>
+        </div>
+
+        <!-- Quick Ask AI Tutor Button -->
+        <button onclick="switchTab('tutor')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition shadow-sm">
+          <span>✨ Ask AI Tutor</span>
+        </button>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Toggle Theme">
+          <i class="fa-solid fa-moon dark:hidden"></i>
+          <i class="fa-solid fa-sun hidden dark:inline-block text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex gap-8 relative">
+
+    <!-- Sidebar Navigation Drawer -->
+    <aside id="sidebar-drawer" class="fixed inset-y-0 left-0 z-50 w-80 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-5 transform -translate-x-full lg:translate-x-0 lg:static lg:w-80 lg:shrink-0 lg:block transition-transform duration-300 ease-in-out lg:z-auto overflow-y-auto max-h-[calc(100vh-6rem)] lg:rounded-2xl lg:border">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 lg:hidden">
+        <span class="font-bold text-slate-900 dark:text-white">Course Navigation</span>
+        <button id="sidebar-close-btn" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Module Meta Card -->
+      <div class="mt-3 lg:mt-0 p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/20 border border-emerald-100 dark:border-emerald-800/40">
+        <div class="flex items-center justify-between text-xs font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider mb-1">
+          <span>Foundations Level</span>
+          <span>5 Lessons</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Comprehensive study of Islam's roots, core articles, three spiritual dimensions, and primary texts.</p>
+        <div class="mt-3 pt-3 border-t border-emerald-200/60 dark:border-emerald-800/50 flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400">Completed: <strong id="sidebar-completed-count" class="text-slate-800 dark:text-slate-200 font-bold">0</strong>/5</span>
+          <button id="reset-progress-btn" class="text-emerald-700 dark:text-emerald-400 hover:underline font-medium">Reset</button>
+        </div>
+      </div>
+
+      <!-- Lesson Navigation List -->
+      <div class="mt-5 space-y-2" id="lesson-nav-list"></div>
+
+      <!-- AI Features Spotlight in Sidebar -->
+      <div class="mt-6 p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white mb-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-emerald-500"></i> Smart AI Tools Available
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          Generate live multiple-choice quizzes, request linguistic analysis of Arabic roots, and ask theological questions grounded in authentic sources.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Overlay for mobile drawer -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0">
+      <!-- Top Alert Notification / Toast Container -->
+      <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium max-w-sm">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600 text-base shrink-0"></i>
+        <span id="toast-message">Notification message</span>
+      </div>
+
+      <!-- Main Lesson Card Viewport -->
+      <section id="lesson-viewport" class="space-y-6"></section>
+
+      <!-- Bottom Module Pagination -->
+      <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button id="prev-lesson-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+          <i class="fa-solid fa-arrow-left"></i> Previous Lesson
+        </button>
+
+        <button id="toggle-complete-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/25 transition">
+          <i class="fa-regular fa-circle-check"></i> <span id="toggle-complete-label">Mark as Complete</span>
+        </button>
+
+        <button id="next-lesson-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+          Next Lesson <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div id="ai-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <h3 id="ai-modal-title" class="text-sm font-bold text-slate-900 dark:text-white">AI Scriptural Reflection</h3>
+        </div>
+        <button onclick="closeAiModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <!-- Modal Body -->
+      <div id="ai-modal-body" class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></div>
+      <!-- Modal Footer -->
+      <div class="px-6 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex justify-end">
+        <button onclick="closeAiModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = ""; // API key is populated at runtime
+
+    const LESSONS_DATA = [
+      {
+        id: "1.1",
+        number: "1.1",
+        title: "Meaning of Islam",
+        subtitle: "Linguistic Roots, Theological Meaning & Universal Scope",
+        duration: "10 mins",
+        hasPreview: true,
+        summary: "Islam is fundamentally anchored in the tripartite tri-consonantal root s-l-m (س-ل-م), expressing peaceful submission, wholeness, safety, and reconciliation with divine reality.",
+        overview: `
+          <p class="leading-relaxed text-slate-600 dark:text-slate-300 mb-4">
+            The word <strong>Islam</strong> is not coined after a tribe, founder, or geographical epicenter. Instead, it is an active verbal noun (<em>Masdar</em>) derived from Form IV of the root <strong>س - ل - م (s-l-m)</strong>: <em>Aslama</em> (أَسْلَمَ), literally signifying “to submit, surrender, or hand oneself over.”
+          </p>
+          <div class="grid sm:grid-cols-3 gap-3 my-4">
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-xs uppercase font-bold text-emerald-600 dark:text-emerald-400">Root 1: Salam</span>
+              <p class="text-xs mt-1 text-slate-600 dark:text-slate-400">Peace with the Creator, oneself, and all creation.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-xs uppercase font-bold text-emerald-600 dark:text-emerald-400">Root 2: Salamah</span>
+              <p class="text-xs mt-1 text-slate-600 dark:text-slate-400">Safety, intactness, and spiritual soundness of heart.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <span class="text-xs uppercase font-bold text-emerald-600 dark:text-emerald-400">Root 3: Istislam</span>
+              <p class="text-xs mt-1 text-slate-600 dark:text-slate-400">Willing surrender to divine wisdom without resistance.</p>
+            </div>
+          </div>
+        `,
+        concepts: [
+          {
+            title: "Linguistic Distinction (Islam vs. Muslim)",
+            description: "Islam is the action and path of surrender; a Muslim is the active participle (agent)—one who voluntarily enters and embodies that state of peace through submission."
+          },
+          {
+            title: "Universal Cosmic Alignment",
+            description: "Classical commentators note that celestial bodies and nature yield to divine physical laws by default; human beings are endowed with free will and are invited to choose ethical submission willfully."
+          },
+          {
+            title: "Internal Tranquility (Sakina)",
+            description: "Genuine inner tranquility emerges when the finite human will aligns with the boundless, infallible will and wisdom of the Creator."
+          }
+        ],
+        scriptures: [
+          {
+            type: "Quran",
+            reference: "Surah Al-Baqarah (2:112)",
+            theme: "Universal submission with moral goodness",
+            arabic: "بَلَىٰ مَنْ أَسْلَمَ وَجْهَهُ لِلَّهِ وَهُوَ مُحْسِنٌ فَلَهُ أَجْرُهُ عِندَ رَبِّهِ وَلَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ",
+            transliteration: "Bala man aslama wajhahu lillahi wahuwa muhsinun falahu ajruhu 'inda rabbihi wala khawfun 'alayhim wala hum yahzanoon.",
+            translation: "Yes! Whoever submits his whole face [meaning: his entire self] to Allah while being a doer of good will have his reward with his Lord. And no fear will there be concerning them, nor will they grieve.",
+            tafsir: "Tafsir Ibn Kathir: 'Aslama wajhahu' signifies pure sincerity in worship, while 'wa huwa muhsin' denotes conformity to prophetic guidance."
+          },
+          {
+            type: "Quran",
+            reference: "Surah Ali 'Imran (3:19)",
+            theme: "The acknowledged divine path",
+            arabic: "إِنَّ الدِّينَ عِندَ اللَّهِ الْإِسْلَامُ",
+            transliteration: "Inna al-deena 'inda Allahi al-Islam.",
+            translation: "Indeed, the religion in the sight of Allah is Islam [self-surrender to Him alone].",
+            tafsir: "Recognizing that true religion before God has continuously been the monotheistic obedience preached across prophetic lineages."
+          },
+          {
+            type: "Hadith",
+            reference: "Sahih al-Bukhari 10 & Sahih Muslim 40",
+            narrator: "Narrated by 'Abdullah bin 'Amr (RA)",
+            grade: "Sahih (Muttafaq 'Alayh)",
+            arabic: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ",
+            transliteration: "Al-Muslimu man salima al-Muslimoona min lisanihi wa yadih.",
+            translation: "A Muslim is the one from whose tongue and hands the people are safe.",
+            tafsir: "Imam an-Nawawi comments: True surrender to Allah guarantees absolute non-harm and active sanctity for the rights and honor of others."
+          }
+        ],
+        samplePrompts: [
+          "How does the Arabic root S-L-M connect peace with voluntary submission?",
+          "What does 'submitting one's face' symbolize in Surah Al-Baqarah 2:112?",
+          "How can one practically cultivate the safety of others from their tongue today?"
+        ]
+      },
+      {
+        id: "1.2",
+        number: "1.2",
+        title: "Definition of Islam",
+        subtitle: "The Juristic Definition & The Five Operational Pillars",
+        duration: "14 mins",
+        hasPreview: false,
+        summary: "Examining Islam's legal framework: unreserved surrender through Tawhid, obedience to divine commandments, and external structural manifestation via the Five Pillars.",
+        overview: `
+          <p class="leading-relaxed text-slate-600 dark:text-slate-300 mb-4">
+            Classical theologians defined Islam as: <em>'Al-Istislamu lillahi bit-Tawheed, wal-Inqiyaadu lahu bit-Taa'ah, wal-Baraa'atu minash-Shirk'</em> (Surrendering to God through Monotheism, yielding obedience through compliance, and disavowing all forms of idolatry).
+          </p>
+          <div class="bg-emerald-50/60 dark:bg-emerald-950/20 border-l-4 border-emerald-500 p-4 rounded-r-xl my-4 text-sm text-slate-700 dark:text-slate-300">
+            Islam serves as both an internal worldview and an observable, practical code encompassing personal ethics, rituals, civic duties, and social justice.
+          </div>
+        `,
+        concepts: [
+          {
+            title: "1. Shahadah (Testimony of Faith)",
+            description: "Affirming that none possesses the right to be worshiped save Allah and that Muhammad ﷺ is His final Messenger."
+          },
+          {
+            title: "2. Salah (The 5 Prescribed Prayers)",
+            description: "The daily spiritual anchor maintaining unbroken communion between the servant and the Creator from dawn to dusk."
+          },
+          {
+            title: "3. Zakah (Obligatory Purification of Wealth)",
+            description: "An obligatory social due (usually 2.5% on surplus qualifying wealth) redistributed to orphans, the destitute, and needy categories."
+          },
+          {
+            title: "4. Sawm (Fasting Ramadan)",
+            description: "Spiritual discipline refining self-restraint, empathy for the underprivileged, and conscious God-fearing piety (Taqwa)."
+          },
+          {
+            title: "5. Hajj (The Sacred Pilgrimage)",
+            description: "The monumental gathering in Makkah once in a lifetime for those physically and financially able, manifesting global brotherhood."
+          }
+        ],
+        scriptures: [
+          {
+            type: "Quran",
+            reference: "Surah Al-Baqarah (2:208)",
+            theme: "Comprehensive adherence to the faith",
+            arabic: "يَا أَيُّهَا الَّذِينَ آمَنُوا ادْخُلُوا فِي السِّلْمِ كَافَّةً وَلَا تَتَّبِعُوا خُطُوَاتِ الشَّيْطَانِ ۚ إِنَّهُ لَكُمْ عَدُوٌّ مُّبِينٌ",
+            transliteration: "Ya ayyuha allatheena amanoo odkhuloo fee al-silmi kaffatan wala tattabi'oo khutuwaati al-shaytani...",
+            translation: "O you who have believed, enter into Islam completely [and in its entirety] and do not follow the footsteps of Satan. Indeed, he is to you a clear enemy.",
+            tafsir: "Ibn Abbas explained: Embrace every single component of the commandments and avoid compartmentalizing faith."
+          },
+          {
+            type: "Hadith",
+            reference: "Sahih al-Bukhari 8, Sahih Muslim 16",
+            narrator: "Narrated by 'Abdullah ibn 'Umar (RA)",
+            grade: "Sahih (Agreed Upon)",
+            arabic: "بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلاَةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ",
+            transliteration: "Buniya al-Islamu 'ala khamsin: shahadati an la ilaha illa Allah wa anna Muhammadan rasoolu Allah, wa iqami al-salah, wa eeta'i al-zakah, wal-hajji, wa sawmi Ramadan.",
+            translation: "Islam is built upon five pillars: testifying that there is no deity worthy of worship except Allah and that Muhammad is the Messenger of Allah, establishing prayer, paying Zakah, performing Hajj, and fasting Ramadan.",
+            tafsir: "The metaphor of a pavilion supported by five essential pillars without which the pavilion collapses."
+          }
+        ],
+        samplePrompts: [
+          "Why are these five specific deeds termed the 'pillars' (arkan) of Islam?",
+          "How does Zakah foster social and economic justice?",
+          "What is the classical theological meaning of 'Al-Inqiyaad' (yielding obedience)?"
+        ]
+      },
+      {
+        id: "1.3",
+        number: "1.3",
+        title: "Islam, Iman and Ihsan",
+        subtitle: "The Three Dimensions of Religion (Hadith Jibril)",
+        duration: "16 mins",
+        hasPreview: false,
+        summary: "Exploring the concentric spheres of the Din: outward actions (Islam), inner convictions of the heart (Iman), and pinnacle spiritual awareness (Ihsan).",
+        overview: `
+          <p class="leading-relaxed text-slate-600 dark:text-slate-300 mb-4">
+            In the renowned <em>Hadith Jibril</em>, the Angel Gabriel arrived in human form to ask the Prophet ﷺ about three foundational dimensions that constitute the complete human journey towards the divine:
+          </p>
+          <div class="grid md:grid-cols-3 gap-4 my-4">
+            <div class="border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 bg-white dark:bg-slate-900 shadow-sm">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Level 1: Actions</span>
+              <h4 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Al-Islam</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Outward legal deeds, limbs, recitations, physical bowing, societal obligations, and contracts.</p>
+            </div>
+            <div class="border border-teal-200 dark:border-teal-800 rounded-2xl p-4 bg-white dark:bg-slate-900 shadow-sm">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300">Level 2: Heart</span>
+              <h4 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Al-Iman</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Six Articles of Faith: Allah, His Angels, Revealed Scriptures, Messengers, the Last Day, and Divine Decree (Qadar).</p>
+            </div>
+            <div class="border border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 bg-white dark:bg-slate-900 shadow-sm">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Level 3: Soul</span>
+              <h4 class="font-bold text-base mt-2 text-slate-900 dark:text-white">Al-Ihsan</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Spiritual excellence: continuous awareness of God's omnipresence during every action and thought.</p>
+            </div>
+          </div>
+        `,
+        concepts: [
+          {
+            title: "Outward Form vs. Inward Depth",
+            description: "One can execute rituals mechanically (Islam) without heartfelt conviction (Iman). The goal is integration where outward acts flow from vibrant internal faith."
+          },
+          {
+            title: "Muraqabah (Mindful Vigilance)",
+            description: "Ihsan awakens the consciousness that even when our senses do not apprehend God, His knowledge encompasses every flutter of the human heart."
+          }
+        ],
+        scriptures: [
+          {
+            type: "Quran",
+            reference: "Surah Al-Hujurat (49:14)",
+            theme: "The progression from outward submission to deep faith",
+            arabic: "قَالَتِ الْأَعْرَابُ آمَنَّا ۖ قُل لَّمْ تُؤْمِنُوا وَلَٰكِن قُولُوا أَسْلَمْنَا وَلَمَّا يَدْخُلِ الْإِيمَانُ فِي قُلُوبِكُمْ",
+            transliteration: "Qalati al-a'rabu amanna qul lam tu'minoo walakin qooloo aslamna walamma yadkhuli al-eemanu fee quloobikum...",
+            translation: "The bedouins say, 'We have believed.' Say, 'You have not believed; but say [instead], \"We have submitted,\" for faith has not yet entered your hearts.'",
+            tafsir: "Demonstrates that external compliance (Islam) precedes the deep internalization of experiential faith (Iman)."
+          },
+          {
+            type: "Hadith",
+            reference: "Sahih Muslim 8 (Hadith of Jibril)",
+            narrator: "Narrated by 'Umar ibn al-Khattab (RA)",
+            grade: "Sahih Muslim",
+            arabic: "قَالَ: فَأَخْبِرْنِي عَنِ الإِحْسَانِ. قَالَ: «أَنْ تَعْبُدَ اللَّهَ كَأَنَّكَ تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاكَ»",
+            transliteration: "Qala: Fa-akhbirni 'an al-ihsan. Qala: An ta'buda Allaha ka'annaka tarahu, fa'in lam takun tarahu fa'innahu yarak.",
+            translation: "He [Jibril] said: 'Tell me about Ihsan.' He [the Prophet] replied: 'It is to worship Allah as though you see Him, and if you cannot see Him, then know that He certainly sees you.'",
+            tafsir: "The golden standard of spiritual mindfulness and ultimate intentional sincerity (Ikhlas)."
+          }
+        ],
+        samplePrompts: [
+          "What is the difference between someone at the level of Islam versus Iman?",
+          "How does one develop the state of Ihsan in daily work and conversations?",
+          "Explain the pedagogical significance of Angel Jibril coming in the form of a man."
+        ]
+      },
+      {
+        id: "1.4",
+        number: "1.4",
+        title: "Sources of Islam",
+        subtitle: "The Primary Revelations and Epistemological Foundations",
+        duration: "15 mins",
+        hasPreview: false,
+        summary: "Understanding the primary twin fonts of Islamic guidance—the uncreated, preserved Quran and the inspired living Sunnah of Prophet Muhammad ﷺ.",
+        overview: `
+          <p class="leading-relaxed text-slate-600 dark:text-slate-300 mb-4">
+            Islamic jurisprudence and theology do not stem from individual subjective speculation; they rest on authoritative, divinely revealed epistemological foundations.
+          </p>
+          <div class="grid sm:grid-cols-2 gap-4 my-4">
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+              <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm mb-2">
+                <i class="fa-solid fa-book-quran text-base"></i> 1. The Noble Quran
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                The verbatim words of God transmitted via Angel Jibril to Prophet Muhammad ﷺ in clear Arabic, preserved without alterations across centuries through mass memorization (Tawatur).
+              </p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+              <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm mb-2">
+                <i class="fa-solid fa-compass text-base"></i> 2. The Prophetic Sunnah
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                The authorized sayings, lifestyle examples, actions, and approvals of the Prophet ﷺ that elucidate, contextualize, and implement the principles laid down in the Quran.
+              </p>
+            </div>
+          </div>
+        `,
+        concepts: [
+          {
+            title: "Symbiosis of Quran and Sunnah",
+            description: "The Quran states 'Establish prayer', while the Sunnah details the units, timings, and physical postures of prayer."
+          },
+          {
+            title: "Secondary Derived Sources (Usul al-Fiqh)",
+            description: "Qualified jurists utilize Ijma (scholarly consensus) and Qiyas (sound analogical deduction) anchored strictly in the primary revelatory texts."
+          }
+        ],
+        scriptures: [
+          {
+            type: "Quran",
+            reference: "Surah An-Nisa (4:59)",
+            theme: "Hierarchy of authoritative obedience",
+            arabic: "يَا أَيُّهَا الَّذِينَ آمَنُوا أَطِيعُوا اللَّهَ وَأَطِيعُوا الرَّسُولَ وَأُولِي الْأَمْرِ مِنكُمْ ۖ فَإِن تَنَازَعْتُمْ فِي شَيْءٍ فَرُدُّوهُ إِلَى اللَّهِ وَالرَّسُولِ",
+            transliteration: "Ya ayyuha allatheena amanoo atee'oo Allaha wa atee'oo al-rasoola wa olee al-amri minkum fa-in tanaza'tum fee shay'in faruddoohu ila Allahi wal-rasool...",
+            translation: "O you who have believed, obey Allah and obey the Messenger and those in authority among you. And if you disagree over anything, refer it back to Allah and the Messenger...",
+            tafsir: "Returning a dispute to Allah signifies referring to the Quran; returning it to the Messenger signifies turning to his authentic Sunnah."
+          },
+          {
+            type: "Hadith",
+            reference: "Al-Muwatta 1661 & Al-Hakim (Mustadrak 318)",
+            narrator: "Narrated by Malik ibn Anas (Mursal Sahih)",
+            grade: "Hasan / Sahih Lighayrih",
+            arabic: "تَرَكْتُ فِيكُمْ أَمْرَيْنِ لَنْ تَضِلُّوا مَا تَمَسَّكْتُمْ بِهِمَا: كِتَابَ اللَّهِ، وَسُنَّةَ نَبِيِّهِ",
+            transliteration: "Taraktu feekum amrayni lan tadilloo ma tamassaktum bihima: Kitaba Allahi wa sunnata nabiyyih.",
+            translation: "I have left among you two matters which if you adhere firmly to, you will never go astray: the Book of Allah and the Sunnah of His Prophet.",
+            tafsir: "The definitive compass safeguarding personal ethics and communal integrity across generations."
+          }
+        ],
+        samplePrompts: [
+          "Why is the Sunnah considered an indispensable complement to the Quran?",
+          "How did early Muslims verify Hadith authenticity through Isnad?",
+          "What is the role of scholarly consensus (Ijma) when modern dilemmas arise?"
+        ]
+      },
+      {
+        id: "1.5",
+        number: "1.5",
+        title: "Importance of Seeking Knowledge",
+        subtitle: "The Primacy of 'Iqra', Scholarly Rank & Divine Facilitation",
+        duration: "12 mins",
+        hasPreview: false,
+        summary: "The first word revealed was 'Read'. Discover the religious obligation of learning, distinctions between individual and communal knowledge, and eternal rewards for students.",
+        overview: `
+          <p class="leading-relaxed text-slate-600 dark:text-slate-300 mb-4">
+            The opening revelation received in the cave of Hira was not a demand for war, tribute, or conquest; it was the divine imperative: <strong>اقْرَأْ (Iqra) - 'Read!'</strong> Islam positions sound education, critical inquiry, and enlightened contemplation as acts of genuine worship.
+          </p>
+          <div class="grid sm:grid-cols-2 gap-4 my-4">
+            <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+              <span class="text-xs font-bold text-amber-500 uppercase">Category A: Fard 'Ayn</span>
+              <h5 class="text-sm font-bold text-slate-900 dark:text-white mt-1">Individual Obligation</h5>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Essential knowledge every believer requires: foundational monotheism, how to pray, fast, and conduct ethical business.</p>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+              <span class="text-xs font-bold text-blue-500 uppercase">Category B: Fard Kifayah</span>
+              <h5 class="text-sm font-bold text-slate-900 dark:text-white mt-1">Communal Obligation</h5>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Specialized disciplines serving humanity: medicine, engineering, advanced jurisprudence, technology, and civic administration.</p>
+            </div>
+          </div>
+        `,
+        concepts: [
+          {
+            title: "Scholars as Prophetic Heirs",
+            description: "Prophets bequeath neither dinars nor dirhams; their inheritance is knowledge. Whosoever partakes in knowledge inherits an abundant share."
+          },
+          {
+            title: "Knowledge Coupled with Humility",
+            description: "True knowledge in Islam is not merely cognitive data gathering; it softens the heart and inspires reverence before the majesty of God."
+          }
+        ],
+        scriptures: [
+          {
+            type: "Quran",
+            reference: "Surah Taha (20:114)",
+            theme: "The supplication for ongoing intellectual and spiritual growth",
+            arabic: "وَقُل رَّبِّ زِدْنِي عِلْمًا",
+            transliteration: "Wa qul rabbi zidnee 'ilma.",
+            translation: "And say: 'My Lord! Increase me in knowledge.'",
+            tafsir: "The only matter in which Allah instructed the Prophet Muhammad ﷺ to supplicate for continuous increase was sacred and beneficial knowledge."
+          },
+          {
+            type: "Quran",
+            reference: "Surah Az-Zumar (39:9)",
+            theme: "The inherent nobility of the learned",
+            arabic: "قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ ۗ إِنَّمَا يَتَذَكَّرُ أُولُو الْأَلْبَابِ",
+            transliteration: "Qul hal yastawee allatheena ya'lamoona wa allatheena la ya'lamoon, innama yatathakkaru ooloo al-albab.",
+            translation: "Say: 'Are those who know equal to those who do not know?' Only they will remember [who are] people of deep understanding.",
+            tafsir: "A rhetorical negation affirming the unbridgeable distinction between enlightened understanding and unmindful ignorance."
+          },
+          {
+            type: "Hadith",
+            reference: "Sunan Ibn Majah 224",
+            narrator: "Narrated by Anas bin Malik (RA)",
+            grade: "Hasan / Sahih (Verified by Al-Albani)",
+            arabic: "طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ",
+            transliteration: "Talabu al-'ilmi fareedatun 'ala kulli Muslim.",
+            translation: "Seeking knowledge is an absolute obligation upon every Muslim.",
+            tafsir: "Encompasses both men and women across their lifetimes in all essential matters of moral conduct."
+          },
+          {
+            type: "Hadith",
+            reference: "Sahih Muslim 2699",
+            narrator: "Narrated by Abu Hurairah (RA)",
+            grade: "Sahih Muslim",
+            arabic: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
+            transliteration: "Man salaka tareeqan yaltamisu feehi 'ilman sahhala Allahu lahu bihi tareeqan ila al-Jannah.",
+            translation: "Whoever treads a path seeking knowledge, Allah will facilitate for him a path to Paradise.",
+            tafsir: "Every step taken to read, listen, contemplate, and apply beneficial teachings smoothes the spiritual journey to eternal salvation."
+          }
+        ],
+        samplePrompts: [
+          "Why was 'Iqra' (Read) the very first word revealed rather than a ritual command?",
+          "How does Islamic civilization reconcile spiritual knowledge with natural sciences?",
+          "What distinguishes beneficial knowledge ('Ilm Nafi') from harmful or useless knowledge?"
+        ]
+      }
+    ];
+
+    let currentLessonIndex = 0;
+    let currentActiveTab = "overview"; // 'overview', 'concepts', 'scriptures', 'quiz', 'tutor'
+    let completedLessons = JSON.parse(localStorage.getItem('completed_islam_lessons') || '[]');
+    let currentLessonQuiz = null;
+    let quizSelectedAnswers = {};
+    let tutorChatHistory = {}; // maps lessonId -> array of { role: 'user'|'model', text: string }
+
+    async function callGeminiApi(payload) {
+      const delays = [1000, 2000, 4000, 8000, 16000];
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      for (let attempt = 0; attempt <= 5; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`Server status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          return data;
+        } catch (error) {
+          if (attempt === 5) {
+            throw new Error("Unable to connect to the AI service. Please verify your connection or try again shortly.");
+          }
+          await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+        }
+      }
+    }
+
+    function saveCompletionState() {
+      localStorage.setItem('completed_islam_lessons', JSON.stringify(completedLessons));
+      updateProgressDisplay();
+    }
+
+    function updateProgressDisplay() {
+      const total = LESSONS_DATA.length;
+      const count = completedLessons.length;
+      const percent = Math.round((count / total) * 100);
+
+      const headerFill = document.getElementById('header-progress-fill');
+      const headerText = document.getElementById('header-progress-text');
+      const sideCount = document.getElementById('sidebar-completed-count');
+
+      if (headerFill) headerFill.style.width = `${percent}%`;
+      if (headerText) headerText.textContent = `${percent}%`;
+      if (sideCount) sideCount.textContent = count;
+
+      LESSONS_DATA.forEach((lesson, idx) => {
+        const checkIcon = document.getElementById(`nav-check-${idx}`);
+        if (checkIcon) {
+          if (completedLessons.includes(lesson.id)) {
+            checkIcon.classList.remove('fa-regular', 'fa-circle', 'text-slate-300', 'dark:text-slate-600');
+            checkIcon.classList.add('fa-solid', 'fa-circle-check', 'text-emerald-500');
+          } else {
+            checkIcon.classList.remove('fa-solid', 'fa-circle-check', 'text-emerald-500');
+            checkIcon.classList.add('fa-regular', 'fa-circle', 'text-slate-300', 'dark:text-slate-600');
+          }
+        }
+      });
+
+      const currentLesson = LESSONS_DATA[currentLessonIndex];
+      const isCompleted = completedLessons.includes(currentLesson.id);
+      const label = document.getElementById('toggle-complete-label');
+      const btn = document.getElementById('toggle-complete-btn');
+
+      if (label && btn) {
+        if (isCompleted) {
+          label.textContent = "Completed";
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          btn.classList.add('bg-slate-700', 'dark:bg-slate-800', 'text-emerald-300');
+        } else {
+          label.textContent = "Mark as Complete";
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          btn.classList.remove('bg-slate-700', 'dark:bg-slate-800', 'text-emerald-300');
+        }
+      }
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('lesson-nav-list');
+      container.innerHTML = '';
+
+      LESSONS_DATA.forEach((lesson, index) => {
+        const isActive = index === currentLessonIndex;
+        const isDone = completedLessons.includes(lesson.id);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3 rounded-xl flex items-start gap-3 transition-all duration-200 ${
+          isActive 
+            ? 'bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700/60 shadow-sm' 
+            : 'hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent'
+        }`;
+
+        btn.onclick = () => {
+          currentLessonIndex = index;
+          currentActiveTab = "overview";
+          currentLessonQuiz = null;
+          quizSelectedAnswers = {};
+          renderCurrentLesson();
+          renderSidebar();
+          closeMobileSidebar();
+        };
+
+        btn.innerHTML = `
+          <i id="nav-check-${index}" class="${isDone ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-regular fa-circle text-slate-300 dark:text-slate-600'} text-base mt-0.5 shrink-0 transition-colors"></i>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold ${isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${lesson.number}</span>
+              ${lesson.hasPreview ? '<span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">Preview</span>' : ''}
+            </div>
+            <h3 class="text-sm font-semibold truncate ${isActive ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300'}">${lesson.title}</h3>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1 mt-0.5"><i class="fa-regular fa-clock"></i> ${lesson.duration}</span>
+          </div>
+        `;
+
+        container.appendChild(btn);
+      });
+
+      updateProgressDisplay();
+    }
+
+    function renderCurrentLesson() {
+      const lesson = LESSONS_DATA[currentLessonIndex];
+      const viewport = document.getElementById('lesson-viewport');
+
+      const prevBtn = document.getElementById('prev-lesson-btn');
+      const nextBtn = document.getElementById('next-lesson-btn');
+      prevBtn.disabled = currentLessonIndex === 0;
+      nextBtn.disabled = currentLessonIndex === LESSONS_DATA.length - 1;
+
+      viewport.innerHTML = `
+        <!-- Lesson Header Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+          <div class="absolute right-0 top-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none p-6 select-none font-arabic text-9xl leading-none">
+            ﷽
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">Lesson ${lesson.number}</span>
+            <span class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> ${lesson.duration}</span>
+            ${lesson.hasPreview ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800">Preview Available</span>' : ''}
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">${lesson.title}</h2>
+          <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-2 font-medium">${lesson.subtitle}</p>
+
+          <!-- Audio Pronunciation Player Widget -->
+          <div class="mt-6 flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70">
+            <button onclick="playDummyAudio(this, '${lesson.title}')" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition" aria-label="Listen to audio notes">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <div class="text-xs flex-1">
+              <span class="font-semibold text-slate-800 dark:text-slate-200 block">Arabic Vocalization & Audio Notes</span>
+              <span class="text-slate-400 dark:text-slate-400 text-[11px]">Click to listen to vocalized terminology and foundational verses</span>
+            </div>
+          </div>
+
+          <!-- Section Tabs Including AI Powered Features -->
+          <div class="mt-8 border-b border-slate-200 dark:border-slate-800 flex gap-2 sm:gap-6 overflow-x-auto">
+            <button onclick="switchTab('overview')" class="pb-3 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 shrink-0 ${currentActiveTab === 'overview' ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <i class="fa-solid fa-book-open text-xs"></i> Overview
+            </button>
+            <button onclick="switchTab('concepts')" class="pb-3 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 shrink-0 ${currentActiveTab === 'concepts' ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <i class="fa-solid fa-list-check text-xs"></i> Key Concepts (${lesson.concepts.length})
+            </button>
+            <button onclick="switchTab('scriptures')" class="pb-3 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 shrink-0 ${currentActiveTab === 'scriptures' ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <i class="fa-solid fa-scroll text-xs"></i> Quran & Hadith (${lesson.scriptures.length})
+            </button>
+            <button onclick="switchTab('quiz')" class="pb-3 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 shrink-0 ${currentActiveTab === 'quiz' ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <i class="fa-solid fa-circle-question text-xs text-amber-500"></i> ✨ AI Practice Quiz
+            </button>
+            <button onclick="switchTab('tutor')" class="pb-3 text-sm font-semibold border-b-2 transition-all flex items-center gap-2 shrink-0 ${currentActiveTab === 'tutor' ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">
+              <i class="fa-solid fa-graduation-cap text-xs text-emerald-500"></i> ✨ Ask AI Tutor
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Content Container -->
+        <div id="tab-content" class="transition-all duration-300">
+          ${renderTabContent(lesson)}
+        </div>
+      `;
+
+      updateProgressDisplay();
+    }
+
+    function renderTabContent(lesson) {
+      if (currentActiveTab === "overview") {
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-feather text-emerald-600"></i> Lesson Executive Summary
+              </h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">${lesson.summary}</p>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">Contextual Exposition</h4>
+              ${lesson.overview}
+            </div>
+          </div>
+        `;
+      } else if (currentActiveTab === "concepts") {
+        return `
+          <div class="space-y-4">
+            ${lesson.concepts.map((concept, i) => `
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-800 transition">
+                <div class="flex items-start gap-4">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-sm flex items-center justify-center shrink-0">
+                    ${i + 1}
+                  </div>
+                  <div>
+                    <h4 class="text-base font-bold text-slate-900 dark:text-white">${concept.title}</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${concept.description}</p>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentActiveTab === "scriptures") {
+        return `
+          <div class="space-y-6">
+            ${lesson.scriptures.map((sc, i) => `
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+                <!-- Badges Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                      sc.type === 'Quran' 
+                        ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' 
+                        : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                    }">
+                      <i class="${sc.type === 'Quran' ? 'fa-solid fa-book-quran' : 'fa-solid fa-quote-left'} mr-1"></i> ${sc.type} Citation
+                    </span>
+                    <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">${sc.reference}</span>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="flex items-center gap-2">
+                    <button onclick="triggerScriptureReflection(${i})" class="text-xs inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition">
+                      <span>✨ Tadabbur & Practical Reflection</span>
+                    </button>
+                    <button onclick="triggerRootAnalysis(${i})" class="text-xs inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                      <span>✨ Arabic Roots</span>
+                    </button>
+                    <button onclick="copyQuote('${sc.type}: ${sc.reference}\\n${sc.arabic}\\n${sc.translation}')" class="text-xs inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition" title="Copy text">
+                      <i class="fa-regular fa-copy"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Theme / Authenticity Metadata -->
+                <div class="my-3 flex flex-wrap gap-2 text-xs">
+                  ${sc.narrator ? `<span class="text-slate-500 dark:text-slate-400"><strong class="text-slate-700 dark:text-slate-300">Isnad:</strong> ${sc.narrator}</span>` : ''}
+                  ${sc.grade ? `<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium"><i class="fa-solid fa-certificate text-emerald-500 mr-1"></i>${sc.grade}</span>` : ''}
+                  ${sc.theme ? `<span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-medium">Topic: ${sc.theme}</span>` : ''}
+                </div>
+
+                <!-- Calligraphic Arabic Script -->
+                <div class="p-5 sm:p-6 my-4 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40">
+                  <p class="arabic-text text-xl sm:text-2xl text-slate-900 dark:text-emerald-100 font-normal text-right select-text">
+                    ${sc.arabic}
+                  </p>
+                </div>
+
+                <!-- Transliteration -->
+                <div class="text-xs italic text-slate-500 dark:text-slate-400 mb-3 px-1">
+                  <span class="font-semibold text-slate-700 dark:text-slate-300 not-italic">Transliteration:</span> "${sc.transliteration}"
+                </div>
+
+                <!-- English Translation -->
+                <div class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed border-l-2 border-emerald-500 pl-4 my-3">
+                  "${sc.translation}"
+                </div>
+
+                <!-- Scholarly Commentary / Tafsir -->
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
+                  <strong class="text-slate-700 dark:text-slate-300">Scholarly Insight:</strong> ${sc.tafsir}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentActiveTab === "quiz") {
+        return renderQuizTab(lesson);
+      } else if (currentActiveTab === "tutor") {
+        return renderTutorTab(lesson);
+      }
+    }
+
+    function renderQuizTab(lesson) {
+      if (!currentLessonQuiz) {
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm text-center">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mx-auto mb-4">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Dynamic AI Knowledge Check</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-2 leading-relaxed">
+              Test your grasp on <strong>Lesson ${lesson.number}: ${lesson.title}</strong>. Gemini will formulate authentic multiple-choice questions rooted in the Quranic and Hadith sources presented.
+            </p>
+            <div class="mt-6 flex justify-center">
+              <button id="generate-quiz-btn" onclick="generateAiQuiz()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition">
+                <span>✨ Generate Adaptive Quiz</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const questions = currentLessonQuiz.questions;
+      let scoreCount = 0;
+      let totalAnswered = 0;
+
+      questions.forEach((q, idx) => {
+        if (quizSelectedAnswers[idx] !== undefined) {
+          totalAnswered++;
+          if (quizSelectedAnswers[idx] === q.correctIndex) {
+            scoreCount++;
+          }
+        }
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase font-bold text-emerald-600 dark:text-emerald-400 tracking-wider">Lesson ${lesson.number} Assessment</span>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Interactive Knowledge Evaluation</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Answered: ${totalAnswered}/${questions.length} • Score: ${scoreCount}/${questions.length}</p>
+            </div>
+            <button onclick="generateAiQuiz()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>✨ Regenerate Quiz</span>
+            </button>
+          </div>
+
+          <div class="space-y-5">
+            ${questions.map((q, qIndex) => {
+              const selectedOption = quizSelectedAnswers[qIndex];
+              const isAnswered = selectedOption !== undefined;
+
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm transition">
+                  <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      ${qIndex + 1}
+                    </span>
+                    <h4 class="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                      ${q.question}
+                    </h4>
+                  </div>
+
+                  <div class="mt-4 space-y-2.5 pl-10">
+                    ${q.options.map((optionText, optIndex) => {
+                      let btnClasses = "border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700";
+                      let icon = '<i class="fa-regular fa-circle text-slate-300"></i>';
+
+                      if (isAnswered) {
+                        if (optIndex === q.correctIndex) {
+                          btnClasses = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-medium";
+                          icon = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                        } else if (selectedOption === optIndex) {
+                          btnClasses = "bg-red-50 dark:bg-red-950/40 border-red-500 text-red-900 dark:text-red-200";
+                          icon = '<i class="fa-solid fa-circle-xmark text-red-500"></i>';
+                        } else {
+                          btnClasses = "opacity-50 border-slate-200 dark:border-slate-800";
+                        }
+                      }
+
+                      return `
+                        <button 
+                          ${isAnswered ? 'disabled' : ''} 
+                          onclick="selectQuizAnswer(${qIndex}, ${optIndex})" 
+                          class="w-full text-left p-3.5 rounded-xl border text-sm flex items-center gap-3 transition ${btnClasses}">
+                          <span class="shrink-0 text-sm">${icon}</span>
+                          <span class="flex-1">${optionText}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  ${isAnswered ? `
+                    <div class="mt-4 ml-10 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      <strong class="text-slate-800 dark:text-slate-200 block mb-1">
+                        ${selectedOption === q.correctIndex ? 'Correct! Excellent discernment.' : 'Review Note:'}
+                      </strong>
+                      ${q.explanation}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTutorTab(lesson) {
+      const history = tutorChatHistory[lesson.id] || [];
+
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col space-y-6">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                ✨ AI Ustadh & Study Guide
+              </span>
+              <span class="text-xs text-slate-400">Lesson ${lesson.number}</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-2">Ask Questions Regarding ${lesson.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Receive clear, respectful explanations citing classical references, Arabic nuance, and daily application.
+            </p>
+          </div>
+
+          <!-- Suggested Prompt Chips -->
+          <div>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">Recommended Inquiries:</span>
+            <div class="flex flex-wrap gap-2">
+              ${(lesson.samplePrompts || []).map((prompt) => `
+                <button onclick="askTutorDirect('${prompt.replace(/'/g, "\\'")}')" class="text-xs text-left px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 text-slate-700 dark:text-slate-300 transition">
+                  <i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> "${prompt}"
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Dialogue Stream -->
+          <div id="tutor-dialogue-container" class="space-y-4 min-h-[140px] max-h-[420px] overflow-y-auto pr-1">
+            ${history.length === 0 ? `
+              <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 text-center">
+                <i class="fa-solid fa-book-open-reader text-2xl text-emerald-500 mb-2"></i>
+                <p class="text-xs text-slate-500 dark:text-slate-400">No questions asked yet for this lesson. Type your inquiry below or select one of the suggested prompts above!</p>
+              </div>
+            ` : history.map(item => `
+              <div class="flex gap-3 ${item.role === 'user' ? 'justify-end' : 'justify-start'}">
+                ${item.role === 'model' ? `
+                  <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-1 shadow-sm">
+                    <i class="fa-solid fa-mosque"></i>
+                  </div>
+                ` : ''}
+                <div class="max-w-xl p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                  item.role === 'user' 
+                    ? 'bg-emerald-600 text-white rounded-br-none shadow-sm' 
+                    : 'bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 rounded-bl-none border border-slate-200 dark:border-slate-700/80 shadow-sm'
+                }">
+                  ${item.text}
+                </div>
+                ${item.role === 'user' ? `
+                  <div class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs shrink-0 mt-1">
+                    <i class="fa-solid fa-user"></i>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Question Input Box -->
+          <div class="pt-2">
+            <form onsubmit="handleTutorSubmit(event)" class="flex gap-2">
+              <input 
+                id="tutor-user-input" 
+                type="text" 
+                placeholder="Ask about terms, rulings, historical context, or practical reflections..." 
+                class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-500 transition"
+              />
+              <button 
+                id="tutor-send-btn" 
+                type="submit" 
+                class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition shrink-0">
+                <span>✨ Ask</span> <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function generateAiQuiz() {
+      const lesson = LESSONS_DATA[currentLessonIndex];
+      const tabContent = document.getElementById('tab-content');
+
+      tabContent.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center">
+          <div class="inline-block p-4 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mb-3 animate-pulse-subtle">
+            <i class="fa-solid fa-wand-magic-sparkles text-3xl"></i>
+          </div>
+          <h4 class="text-base font-bold text-slate-900 dark:text-white">Formulating Adaptive Assessment...</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">Analyzing Quranic references and Hadith literature in Lesson ${lesson.number}.</p>
+        </div>
+      `;
+
+      const prompt = `Create a 3-question authentic multiple-choice quiz testing understanding of Lesson ${lesson.number}: "${lesson.title}".
+Context summary: ${lesson.summary}
+Key concepts: ${JSON.stringify(lesson.concepts)}
+Scriptures cited: ${lesson.scriptures.map(s => `${s.type} ${s.reference}: ${s.translation}`).join('; ')}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: {
+          parts: [{
+            text: "You are an expert Islamic educator. Produce exactly 3 high-quality, authentic multiple choice questions with 4 options each, the 0-based integer index of the correct answer, and an educational explanation citing Quranic wisdom or prophetic teachings. Adhere strictly to the requested JSON schema."
+          }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    question: { type: "STRING" },
+                    options: {
+                      type: "ARRAY",
+                      items: { type: "STRING" }
+                    },
+                    correctIndex: { type: "INTEGER" },
+                    explanation: { type: "STRING" }
+                  },
+                  required: ["question", "options", "correctIndex", "explanation"]
+                }
+              }
+            },
+            required: ["questions"]
+          }
+        }
+      };
+
+      try {
+        const response = await callGeminiApi(payload);
+        const parsed = JSON.parse(response.candidates[0].content.parts[0].text);
+        if (parsed && parsed.questions && parsed.questions.length > 0) {
+          currentLessonQuiz = parsed;
+          quizSelectedAnswers = {};
+          renderCurrentLesson();
+          showToast("New quiz generated successfully!");
+        } else {
+          throw new Error("Invalid response format.");
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to generate quiz. Please try again.", true);
+        currentLessonQuiz = null;
+        renderCurrentLesson();
+      }
+    }
+
+    function selectQuizAnswer(questionIndex, optionIndex) {
+      if (quizSelectedAnswers[questionIndex] !== undefined) return;
+      quizSelectedAnswers[questionIndex] = optionIndex;
+      renderCurrentLesson();
+    }
+
+    function askTutorDirect(promptText) {
+      const input = document.getElementById('tutor-user-input');
+      if (input) input.value = promptText;
+      executeTutorQuery(promptText);
+    }
+
+    function handleTutorSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('tutor-user-input');
+      const val = input.value.trim();
+      if (!val) return;
+      executeTutorQuery(val);
+      input.value = '';
+    }
+
+    async function executeTutorQuery(question) {
+      const lesson = LESSONS_DATA[currentLessonIndex];
+      if (!tutorChatHistory[lesson.id]) tutorChatHistory[lesson.id] = [];
+
+      tutorChatHistory[lesson.id].push({ role: 'user', text: question });
+      renderCurrentLesson();
+
+      const dialogue = document.getElementById('tutor-dialogue-container');
+      if (dialogue) {
+        dialogue.scrollTop = dialogue.scrollHeight;
+      }
+
+      const systemPrompt = `You are a respectful, scholarly, and supportive Islamic studies tutor instructing students in "Module 1: Introduction to Islam". 
+You are currently answering questions on Lesson ${lesson.number}: "${lesson.title}".
+Context of this lesson: ${lesson.summary}
+Scriptures referenced in this lesson: ${lesson.scriptures.map(s => `${s.type} ${s.reference} - "${s.translation}"`).join(' | ')}.
+Ground your answers in mainstream authentic Islamic scholarship (Quran, authentic Sunnah, traditional consensus). Always cite verses or Hadith where relevant. Be concise (under 160 words), clear, warm, and pedagogically sound. Use simple HTML formatting like <p>, <strong>, and <em> where beneficial.`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [{ text: `Student Question: ${question}` }]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        }
+      };
+
+      try {
+        const sendBtn = document.getElementById('tutor-send-btn');
+        if (sendBtn) {
+          sendBtn.disabled = true;
+          sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        }
+
+        const res = await callGeminiApi(payload);
+        const reply = res.candidates?.[0]?.content?.parts?.[0]?.text || "Thank you for asking. Please reflect upon the verses presented in this lesson.";
+        tutorChatHistory[lesson.id].push({ role: 'model', text: reply });
+        renderCurrentLesson();
+
+        const updatedDialogue = document.getElementById('tutor-dialogue-container');
+        if (updatedDialogue) {
+          updatedDialogue.scrollTop = updatedDialogue.scrollHeight;
+        }
+      } catch (err) {
+        showToast(err.message || "Unable to consult the AI tutor.", true);
+        tutorChatHistory[lesson.id].push({
+          role: 'model',
+          text: `<span class="text-red-500 font-semibold">Service notification:</span> ${err.message || 'Please try again momentarily.'}`
+        });
+        renderCurrentLesson();
+      }
+    }
+
+    async function triggerScriptureReflection(scriptureIndex) {
+      const lesson = LESSONS_DATA[currentLessonIndex];
+      const scripture = lesson.scriptures[scriptureIndex];
+
+      openAiModal(
+        `✨ Tadabbur: ${scripture.reference}`,
+        `<div class="text-center py-8">
+           <i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-3xl mb-3"></i>
+           <p class="font-medium text-slate-700 dark:text-slate-300 text-sm">Generating spiritual reflection and daily application...</p>
+         </div>`
+      );
+
+      const prompt = `Provide a deep contemplation (Tadabbur) and practical contemporary application for this ${scripture.type} reference from Lesson ${lesson.number}:
+Reference: ${scripture.reference}
+Arabic: ${scripture.arabic}
+Translation: "${scripture.translation}"
+Scholarly commentary: ${scripture.tafsir}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: {
+          parts: [{
+            text: `You are an Islamic scholar and spiritual mentor. Format your response strictly in HTML without backticks or markdown delimiters.
+Structure your reply into three distinct sections:
+1. <strong>Spiritual Contemplation (Tadabbur):</strong> The deeper spiritual meanings and divine wisdom.
+2. <strong>Modern Real-World Scenario:</strong> A relatable practical scenario (e.g., in school, workplace, family relationships, or mental health).
+3. <strong>Daily Actionable Resolution:</strong> One specific, realistic deed the student can implement today.`
+          }]
+        }
+      };
+
+      try {
+        const res = await callGeminiApi(payload);
+        const html = res.candidates?.[0]?.content?.parts?.[0]?.text;
+        document.getElementById('ai-modal-body').innerHTML = html;
+      } catch (err) {
+        document.getElementById('ai-modal-body').innerHTML = `
+          <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 text-red-700 dark:text-red-300">
+            <strong>Unable to retrieve reflection:</strong> ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    async function triggerRootAnalysis(scriptureIndex) {
+      const lesson = LESSONS_DATA[currentLessonIndex];
+      const scripture = lesson.scriptures[scriptureIndex];
+
+      openAiModal(
+        `✨ Linguistic Root Analysis: ${scripture.reference}`,
+        `<div class="text-center py-8">
+           <i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-3xl mb-3"></i>
+           <p class="font-medium text-slate-700 dark:text-slate-300 text-sm">Analyzing Arabic morphology and semantic depths...</p>
+         </div>`
+      );
+
+      const prompt = `Analyze key Arabic vocabulary and morphological roots in this text:
+Arabic: ${scripture.arabic}
+Translation: ${scripture.translation}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: {
+          parts: [{
+            text: `You are a classical Arabic grammarian and lexicographer. Format your response strictly in clean HTML without markdown backticks.
+Highlight 2 to 3 prominent Arabic terms from the passage:
+- Identify the tri-consonantal root (e.g., س-ل-م, ع-ل-م, ح-س-ن).
+- Explain the grammatical form (Verb Form, Masdar, Ism Fa'il, etc.).
+- Elaborate on the deeper philosophical and spiritual resonance embedded within the root.`
+          }]
+        }
+      };
+
+      try {
+        const res = await callGeminiApi(payload);
+        const html = res.candidates?.[0]?.content?.parts?.[0]?.text;
+        document.getElementById('ai-modal-body').innerHTML = html;
+      } catch (err) {
+        document.getElementById('ai-modal-body').innerHTML = `
+          <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 text-red-700 dark:text-red-300">
+            <strong>Analysis unavailable:</strong> ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    function openAiModal(title, initialHtml) {
+      const modal = document.getElementById('ai-modal');
+      document.getElementById('ai-modal-title').innerHTML = title;
+      document.getElementById('ai-modal-body').innerHTML = initialHtml;
+      modal.classList.remove('hidden');
+    }
+
+    function closeAiModal() {
+      document.getElementById('ai-modal').classList.add('hidden');
+    }
+
+    function switchTab(tabKey) {
+      currentActiveTab = tabKey;
+      renderCurrentLesson();
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      const icon = document.getElementById('toast-icon');
+
+      msg.textContent = message;
+      if (isError) {
+        icon.className = "fa-solid fa-triangle-exclamation text-amber-400 shrink-0 text-base";
+      } else {
+        icon.className = "fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600 shrink-0 text-base";
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyQuote(text) {
+      try {
+        const dummy = document.createElement('textarea');
+        dummy.value = text;
+        document.body.appendChild(dummy);
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+        showToast("Citation copied to clipboard!");
+      } catch (err) {
+        showToast("Text selected - press Ctrl+C to copy");
+      }
+    }
+
+    function playDummyAudio(btn, lessonName) {
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+      btn.disabled = true;
+
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+
+      setTimeout(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+        showToast(`Playing recitation sample for: ${lessonName}`);
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+        }, 1200);
+      }, 500);
+    }
+
+    function toggleCompleteCurrent() {
+      const currentLesson = LESSONS_DATA[currentLessonIndex];
+      const idx = completedLessons.indexOf(currentLesson.id);
+      if (idx > -1) {
+        completedLessons.splice(idx, 1);
+        showToast(`Marked Lesson ${currentLesson.number} as incomplete`);
+      } else {
+        completedLessons.push(currentLesson.id);
+        showToast(`Lesson ${currentLesson.number} marked completed!`);
+      }
+      saveCompletionState();
+      renderSidebar();
+      renderCurrentLesson();
+    }
+
+    function setupThemeToggle() {
+      const themeBtn = document.getElementById('theme-toggle');
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      themeBtn.addEventListener('click', () => {
+        if (document.documentElement.classList.contains('dark')) {
+          document.documentElement.classList.remove('dark');
+          localStorage.theme = 'light';
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.theme = 'dark';
+        }
+      });
+    }
+
+    function setupMobileSidebar() {
+      const openBtn = document.getElementById('sidebar-toggle-btn');
+      const closeBtn = document.getElementById('sidebar-close-btn');
+      const drawer = document.getElementById('sidebar-drawer');
+      const overlay = document.getElementById('sidebar-overlay');
+
+      const open = () => {
+        drawer.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      };
+      const close = () => {
+        drawer.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      };
+
+      openBtn.addEventListener('click', open);
+      closeBtn.addEventListener('click', close);
+      overlay.addEventListener('click', close);
+    }
+
+    function closeMobileSidebar() {
+      const drawer = document.getElementById('sidebar-drawer');
+      const overlay = document.getElementById('sidebar-overlay');
+      drawer.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupThemeToggle();
+      setupMobileSidebar();
+
+      document.getElementById('toggle-complete-btn').addEventListener('click', toggleCompleteCurrent);
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        completedLessons = [];
+        saveCompletionState();
+        renderSidebar();
+        renderCurrentLesson();
+        showToast("Module progress reset");
+      });
+
+      document.getElementById('prev-lesson-btn').addEventListener('click', () => {
+        if (currentLessonIndex > 0) {
+          currentLessonIndex--;
+          currentActiveTab = "overview";
+          currentLessonQuiz = null;
+          quizSelectedAnswers = {};
+          renderCurrentLesson();
+          renderSidebar();
+        }
+      });
+
+      document.getElementById('next-lesson-btn').addEventListener('click', () => {
+        if (currentLessonIndex < LESSONS_DATA.length - 1) {
+          currentLessonIndex++;
+          currentActiveTab = "overview";
+          currentLessonQuiz = null;
+          quizSelectedAnswers = {};
+          renderCurrentLesson();
+          renderSidebar();
+        }
+      });
+
+      renderSidebar();
+      renderCurrentLesson();
+    });
+  </script>
+</body>
+</html>

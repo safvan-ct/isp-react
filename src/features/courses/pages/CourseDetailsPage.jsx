@@ -314,32 +314,42 @@ export default function CourseDetailsPage() {
 												data-bs-parent="#curriculumAccordion"
 											>
 												<div className="accordion-body p-0">
-													{module.lessons?.map((lesson, lIndex) => (
-														<div
-															className="lesson-row"
-															key={lesson.id || lesson.slug || lIndex}
-														>
-															<div className="d-flex align-items-center gap-3">
-																<i
-																	className={`bi ${mIndex === 0 && lIndex === 0 ? "bi-play-circle-fill text-warning" : "bi-lock-fill text-muted"} fs-5`}
-																></i>
-																<div>
-																	<span className="fw-bold d-block">
-																		{mIndex + 1}.{lIndex + 1} {lesson.title}
-																	</span>
-																	{lesson.desc ? (
-																		<small className="text-muted">
-																			{lesson.desc}
-																		</small>
-																	) : (
-																		<small className="text-muted">
-																			Lesson {lIndex + 1} • 45 mins
-																		</small>
-																	)}
+													{module.lessons?.map((lesson, lIndex) => {
+														const lessonSlug = lesson.slug || lesson.id || `${lIndex + 1}`;
+														return (
+															<Link
+																to={`/learn/${course.slug}/${lessonSlug}`}
+																className="lesson-row text-decoration-none text-dark d-flex align-items-center justify-content-between"
+																key={lesson.id || lesson.slug || lIndex}
+															>
+																<div className="d-flex align-items-center gap-3">
+																	<div className="lesson-play-icon-wrapper">
+																		<i className="bi bi-play-circle-fill text-warning fs-5"></i>
+																	</div>
+																	<div>
+																		<span className="fw-bold d-block text-dark">
+																			{mIndex + 1}.{lIndex + 1} {lesson.title}
+																		</span>
+																		{lesson.desc ? (
+																			<small className="text-muted">
+																				{lesson.desc}
+																			</small>
+																		) : (
+																			<small className="text-muted">
+																				Lesson {lIndex + 1} • {lesson.duration || "45 mins"}
+																			</small>
+																		)}
+																	</div>
 																</div>
-															</div>
-														</div>
-													))}
+																<div className="d-flex align-items-center gap-2">
+																	<span className="badge bg-light text-muted border small d-none d-sm-inline-block">
+																		{lesson.duration || "45 mins"}
+																	</span>
+																	<i className="bi bi-chevron-right text-muted small"></i>
+																</div>
+															</Link>
+														);
+													})}
 												</div>
 											</div>
 										</div>

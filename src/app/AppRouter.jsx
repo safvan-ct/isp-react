@@ -53,7 +53,15 @@ export const router = createBrowserRouter([
         element: <CourseDetailsPage />,
       },
       {
+        path: 'course/:courseId/:lessonSlug',
+        element: <LearningPage />,
+      },
+      {
         path: 'learn/:courseId',
+        element: <LearningPage />,
+      },
+      {
+        path: 'learn/:courseId/:lessonSlug',
         element: <LearningPage />,
       },
       {
