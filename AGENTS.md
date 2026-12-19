@@ -41,6 +41,7 @@ src/features/{quran,hadith,courses}/
     hooks/                         loading state and paging (Quran and Hadith only)
     services/                      API calls: the only place that uses apiClient
 src/hooks/useScrollToTop.js        scrolls up when the page changes
+src/hooks/useSavedNumber.js        a number remembered in the browser (text sizes)
 src/services/apiClient.js          the axios instance
 src/services/siteLanguage.js       the language of the visitor
 src/services/mockData.js           fixed texts for the track pages
@@ -134,6 +135,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
   - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
   - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
+  - The surah page (`.surah-reader`) puts its reader bar over the app bar, right of the back arrow (layer 1061), shows a small heading in place of the banner, and its verses as a list without cards. The hadith page keeps its bar below the app bar.
   - The Quran, Hadees and Courses lists have their search (`ListSearch`) over the app bar, right of the title (layer 1061), and their filters in a sticky bar, `app-list-bar`. Their banner and its search field show on desktop only, with the same state.
 - Every page must work on a phone.
 
@@ -142,6 +144,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `localStorage` key | Content |
 |---|---|
 | `site_language` | Language code |
+| `quran_arabic_size`, `quran_translation_size`, `hadith_arabic_size`, `hadith_translation_size` | Text size in px, through `useSavedNumber` |
 | `completed_lessons_{courseId}` | Array of lesson slugs |
 | `saved_notes_{courseId}` | Array of `{id, lessonSlug, lessonTitle, text, time}` |
 

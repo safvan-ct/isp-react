@@ -192,9 +192,11 @@ export default function QuranPage() {
 															<h6 className="fw-bold mb-0 text-dark">
 																{chapter.name}
 															</h6>
-															<small className="text-muted">
-																"{chapter.englishName}"
-															</small>
+															{chapter.englishName && (
+																<small className="text-muted">
+																	"{chapter.englishName}"
+																</small>
+															)}
 														</div>
 													</div>
 													<div className="text-end">

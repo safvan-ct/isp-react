@@ -1326,7 +1326,7 @@ footer a:hover {
     font-size: 2.1rem;
     line-height: 2.3;
     color: var(--desert-night);
-    text-align: justify;
+    text-align: start;
     direction: rtl;
     word-spacing: 3px;
 }
@@ -1336,7 +1336,7 @@ footer a:hover {
     font-size: 1.05rem;
     line-height: 1.7;
     color: var(--desert-night);
-    text-align: justify;
+    text-align: start;
 }
 
 /* Action Buttons */
@@ -2158,7 +2158,7 @@ footer a:hover {
     text-align: right;
     direction: rtl;
     word-spacing: 4px;
-    text-align: justify;
+    text-align: start;
 }
 
 /* Ornamental marker displayed after every ayah in the Arabic reader. */
@@ -2213,14 +2213,14 @@ footer a:hover {
     font-size: 1.05rem;
     line-height: 1.7;
     color: var(--desert-night);
-    text-align: justify;
+    text-align: start;
 }
 
 .verse-transliteration {
     font-size: 0.92rem;
     color: var(--desert-muted);
     font-style: italic;
-    text-align: justify;
+    text-align: start;
 }
 
 /* Action Buttons */
@@ -2945,6 +2945,177 @@ footer a:hover {
 
     .lms-lesson-actions > * {
         min-height: 48px;
+    }
+
+    /* Surah page: one bar, and the verses as a continuous list */
+    html:has(.surah-reader) {
+        scroll-padding: calc(var(--app-bar-h) + 0.5rem) 0 calc(var(--tab-bar-h) + 5rem);
+    }
+
+    body:has(.surah-reader) .navbar-desert {
+        background: var(--desert-sand);
+    }
+
+    /* The reader bar lies over the app bar, to the right of the back arrow */
+    .surah-reader .sticky-reader-bar {
+        position: fixed;
+        top: env(safe-area-inset-top, 0px);
+        left: 56px;
+        right: 0;
+        z-index: 1061 !important;
+        height: 55px;
+        padding: 0 0.5rem 0 0 !important;
+        background: var(--desert-sand) !important;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .surah-reader .sticky-reader-bar .container {
+        max-width: none;
+        height: 100%;
+        padding: 0;
+    }
+
+    .surah-reader .sticky-reader-bar .container .position-relative > .btn {
+        width: auto;
+        max-width: 100% !important;
+        justify-content: flex-start !important;
+        padding: 0 0.25rem !important;
+        border: 0 !important;
+        background: transparent !important;
+        font-size: 1.1rem !important;
+    }
+
+    .surah-reader .reader-btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--desert-night);
+        font-size: 1.25rem;
+    }
+
+    .surah-reader .reader-btn:active {
+        background: var(--desert-dune);
+    }
+
+    .surah-reader .reader-btn span {
+        display: none !important;
+    }
+
+    /* The open sheet dims the whole bar, also the button beside it */
+    .surah-reader .position-relative:has(> .surah-select-dropdown),
+    .surah-reader .position-relative:has(> .settings-dropdown) {
+        z-index: 1051 !important;
+    }
+
+    .surah-reader .surah-select-dropdown,
+    .surah-reader .settings-dropdown {
+        bottom: 0;
+        max-height: 70vh;
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .surah-heading {
+        padding: 0.5rem 0 1.25rem;
+        text-align: center;
+    }
+
+    .surah-heading-name {
+        color: var(--desert-terracotta);
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .surah-heading-info {
+        color: var(--desert-muted);
+        font-size: 0.85rem;
+    }
+
+    .surah-heading-bismillah {
+        margin-top: 0.75rem;
+        font-size: 1.6rem;
+        line-height: 1.8;
+    }
+
+    .surah-reader .verse-card {
+        margin: 0 -0.75rem;
+        padding: 0.75rem 0.75rem 1.25rem;
+        border: 0;
+        border-top: 1px solid var(--desert-dune);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none !important;
+    }
+
+    .surah-reader .verse-card.playing {
+        border-left: 0 !important;
+        box-shadow: inset 4px 0 0 var(--desert-terracotta) !important;
+    }
+
+    .surah-reader .verse-header {
+        margin-bottom: 0.5rem !important;
+        padding: 0 0 0 0.3rem !important;
+        border: 0 !important;
+    }
+
+    .surah-reader .verse-header .badge {
+        padding: 0;
+        border: 0 !important;
+        background: transparent !important;
+        color: var(--desert-muted) !important;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+
+    .surah-reader .verse-header .badge + .badge::before {
+        content: "· ";
+    }
+
+    .surah-reader .verse-number-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: 0.78rem;
+    }
+
+    .surah-reader .verse-action-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .surah-reader .verse-card .quran-arabic-text {
+        margin-bottom: 0.75rem !important;
+    }
+
+    .surah-reader .surah-read-card {
+        margin: 0 -0.75rem;
+        padding: 1rem !important;
+        border: 0 !important;
+        border-top: 1px solid var(--desert-dune) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .surah-end-nav {
+        display: flex;
+        gap: 0.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--desert-dune);
+    }
+
+    .surah-end-nav .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
     }
 }
 

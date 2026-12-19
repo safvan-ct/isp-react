@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import useSavedNumber from "../../../hooks/useSavedNumber";
 import { useQuranVerses, useMinimalChapters } from "../hooks/useQuran";
 
 export default function SurahPage() {
@@ -30,8 +31,8 @@ export default function SurahPage() {
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const [showTranslation, setShowTranslation] = useState(true);
 	const [showTransliteration, setShowTransliteration] = useState(true);
-	const [arabicFontSize, setArabicFontSize] = useState(28);
-	const [translationFontSize, setTranslationFontSize] = useState(16);
+	const [arabicFontSize, setArabicFontSize] = useSavedNumber("quran_arabic_size", 28, 20, 44);
+	const [translationFontSize, setTranslationFontSize] = useSavedNumber("quran_translation_size", 15, 12, 24);
 	const [isReadMode, setIsReadMode] = useState(false);
 	const audioRef = useRef(null);
 	const [isAudioPlaying, setIsAudioPlaying] = useState(false);
@@ -401,6 +402,7 @@ export default function SurahPage() {
 
 	return (
 		<div
+			className="surah-reader"
 			style={{
 				backgroundColor: "var(--desert-sand)",
 				minHeight: "80vh",
@@ -413,7 +415,7 @@ export default function SurahPage() {
 					{/* Surah Jump Dropdowns */}
 					<div className="d-flex align-items-center gap-2 position-relative">
 						<button
-							className="reader-btn"
+							className="reader-btn d-none d-lg-inline-block"
 							onClick={goToPrevSurah}
 							disabled={isFirst}
 							style={{
@@ -513,7 +515,7 @@ export default function SurahPage() {
 						</div>
 
 						<button
-							className="reader-btn"
+							className="reader-btn d-none d-lg-inline-block"
 							onClick={goToNextSurah}
 							disabled={isLast}
 							style={{
@@ -581,6 +583,7 @@ export default function SurahPage() {
 							<button
 								className="reader-btn"
 								onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+								aria-label="Reader settings"
 							>
 								<i className="bi bi-gear-fill me-1"></i>{" "}
 								<span className="d-none d-md-inline">Reader View</span>
@@ -670,9 +673,32 @@ export default function SurahPage() {
 
 			{/* Main Surah Container */}
 			<main className="container py-4">
+				{/* Heading on phones and tablets: the name is in the bar */}
+				<div className="surah-heading d-lg-none">
+					<h1 className="visually-hidden">Surah {currentChapter.name}</h1>
+					<div className="surah-heading-name font-quranic" dir="rtl">
+						{currentChapter.arabicName}
+					</div>
+					<div className="surah-heading-info">
+						{[
+							currentChapter.englishName,
+							currentChapter.type,
+							`${currentChapter.versesCount || verses.length} ayahs`,
+						]
+							.filter(Boolean)
+							.join(" · ")}
+					</div>
+					{/* In surah 1 it is the first verse; surah 9 has none */}
+					{currentChapter.id !== 1 && currentChapter.id !== 9 && (
+						<div className="surah-heading-bismillah font-quranic" dir="rtl">
+							بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+						</div>
+					)}
+				</div>
+
 				{/* Surah Title Header Banner */}
 				<div
-					className="surah-banner mb-4 shadow-sm text-start"
+					className="surah-banner mb-4 shadow-sm text-start d-none d-lg-block"
 					data-arabic-name={currentChapter?.arabicName || ""}
 				>
 					<div className="row align-items-center g-3">
@@ -693,7 +719,7 @@ export default function SurahPage() {
 								Surah {currentChapter.name}
 							</h1>
 							<p className="mb-0 text-white-50 small">
-								"{currentChapter.englishName}" —{" "}
+								{currentChapter.englishName && `"${currentChapter.englishName}" — `}
 								{currentChapter.description ||
 									"Sacred Revelation and Divine Guidance."}
 							</p>
@@ -713,7 +739,7 @@ export default function SurahPage() {
 
 				{/* Bismillah Frame */}
 				{currentChapter.id !== 9 && (
-					<div className="bismillah-card text-center mb-3 shadow-sm">
+					<div className="bismillah-card text-center mb-3 shadow-sm d-none d-lg-block">
 						<div
 							className="font-quranic fs-1 text-dark"
 							dir="rtl"
@@ -731,7 +757,7 @@ export default function SurahPage() {
 				{/* Verses Container */}
 				{isReadMode ? (
 					<div
-						className="card shadow-sm p-4 mb-4 text-end"
+						className="surah-read-card card shadow-sm p-4 mb-4 text-end"
 						dir="rtl"
 						style={{
 							backgroundColor: "var(--desert-sand-card)",
@@ -745,7 +771,7 @@ export default function SurahPage() {
 								fontSize: `${arabicFontSize}px`,
 								lineHeight: 2.3,
 								fontFamily: "var(--font-quranic)",
-								textAlign: "justify",
+								textAlign: "start",
 								wordSpacing: "2px",
 							}}
 						>
@@ -792,7 +818,7 @@ export default function SurahPage() {
 								className={`verse-card shadow-sm ${isPlaying ? "playing" : ""}`}
 							>
 								{/* Verse Header Actions */}
-								<div className="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4 flex-wrap gap-2">
+								<div className="verse-header d-flex align-items-center justify-content-between border-bottom pb-3 mb-4 flex-wrap gap-2">
 									<div className="d-flex align-items-center gap-3">
 										<div className="verse-number-badge">
 											<span>{verse.number_in_chapter}</span>
@@ -924,6 +950,38 @@ export default function SurahPage() {
 						</div>
 						<p className="text-muted mt-1 small">Loading more verses...</p>
 					</div>
+				)}
+
+				{/* End of the surah on phones and tablets */}
+				{!nextCursor && !loadingMore && (
+					<nav className="surah-end-nav d-lg-none" aria-label="Other surahs">
+						{!isFirst && (
+							<button
+								type="button"
+								className="btn btn-desert-outline"
+								onClick={goToPrevSurah}
+								aria-label={`Previous surah: ${chapters[currentIndex - 1].name}`}
+							>
+								<i className="bi bi-chevron-left"></i>
+								<span className="text-truncate">
+									{chapters[currentIndex - 1].name}
+								</span>
+							</button>
+						)}
+						{!isLast && (
+							<button
+								type="button"
+								className="btn btn-desert-primary"
+								onClick={goToNextSurah}
+								aria-label={`Next surah: ${chapters[currentIndex + 1].name}`}
+							>
+								<span className="text-truncate">
+									{chapters[currentIndex + 1].name}
+								</span>
+								<i className="bi bi-chevron-right"></i>
+							</button>
+						)}
+					</nav>
 				)}
 
 				{/* Bottom Pagination / Surah Navigation */}

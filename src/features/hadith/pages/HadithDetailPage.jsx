@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import useSavedNumber from "../../../hooks/useSavedNumber";
 import { useHadithList, useHadithChaptersMinimal } from "../hooks/useHadith";
 import { getSiteLanguage } from "../../../services/siteLanguage";
 
@@ -28,8 +29,8 @@ export default function HadithDetailPage() {
 	const [copiedHadith, setCopiedHadith] = useState(null);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-	const [arabicFontSize, setArabicFontSize] = useState(22);
-	const [translationFontSize, setTranslationFontSize] = useState(14);
+	const [arabicFontSize, setArabicFontSize] = useSavedNumber("hadith_arabic_size", 22, 20, 48);
+	const [translationFontSize, setTranslationFontSize] = useSavedNumber("hadith_translation_size", 15, 12, 24);
 	const [showTranslation, setShowTranslation] = useState(true);
 	const [isSideBySide, setIsSideBySide] = useState(false);
 
@@ -790,7 +791,7 @@ export default function HadithDetailPage() {
 													className="hadith-translation fw-medium mb-2"
 													style={{
 														fontSize: `${translationFontSize}px`,
-														textAlign: "justify",
+														textAlign: "start",
 													}}
 												>
 													{translating[hadith.id] ? (
@@ -813,7 +814,7 @@ export default function HadithDetailPage() {
 														style={{
 															fontSize: `${arabicFontSize}px`,
 															lineHeight: 1.8,
-															textAlign: "justify",
+															textAlign: "start",
 														}}
 													>
 														{arabicText}
@@ -839,7 +840,7 @@ export default function HadithDetailPage() {
 													style={{
 														fontSize: `${arabicFontSize}px`,
 														lineHeight: 1.8,
-														textAlign: "justify",
+														textAlign: "start",
 													}}
 												>
 													{arabicText}
@@ -864,7 +865,7 @@ export default function HadithDetailPage() {
 													className="hadith-translation fw-medium mb-2"
 													style={{
 														fontSize: `${translationFontSize}px`,
-														textAlign: "justify",
+														textAlign: "start",
 													}}
 												>
 													{translating[hadith.id] ? (

@@ -610,7 +610,7 @@ export default function HadithChaptersPage() {
 										style={{
 											fontSize: "22px",
 											lineHeight: 1.8,
-											textAlign: "justify",
+											textAlign: "start",
 										}}
 									>
 										{getArabic(singleHadithData.hadith)}
@@ -621,7 +621,7 @@ export default function HadithChaptersPage() {
 								{(modalTranslation || getTranslation(singleHadithData.hadith) || isTranslatingModal) ? (
 									<div
 										className="hadith-translation fw-medium mb-3"
-										style={{ fontSize: "14px", textAlign: "justify" }}
+										style={{ fontSize: "15px", textAlign: "start" }}
 									>
 										{isTranslatingModal ? (
 											<span className="placeholder-glow d-block">
