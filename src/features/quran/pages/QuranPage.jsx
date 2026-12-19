@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import ListSearch from "../../../components/ListSearch";
 import { useQuranChapters } from "../hooks/useQuran";
 
 export default function QuranPage() {
@@ -54,8 +55,16 @@ export default function QuranPage() {
 	return (
 		<div style={{ backgroundColor: "var(--desert-sand)", minHeight: "80vh" }}>
 			<main className="container py-4 text-start">
+				<h1 className="visually-hidden d-lg-none">The Noble Quran</h1>
+				<ListSearch
+					value={searchTerm}
+					onChange={setSearchTerm}
+					placeholder="Search surah"
+					label="Search surah by name or number"
+				/>
+
 				{/* Header & Interactive Search Banner */}
-				<section className="surah-header-banner mb-4 shadow-sm text-start">
+				<section className="surah-header-banner mb-4 shadow-sm text-start d-none d-lg-block">
 					<div className="row align-items-center g-4">
 						<div className="col-lg-7">
 							<span
@@ -83,7 +92,7 @@ export default function QuranPage() {
 									onChange={handleSearchChange}
 								/>
 								<button
-									className="btn btn-sm text-white px-3 fw-bold border-0 d-none d-lg-inline-block"
+									className="btn btn-sm text-white px-3 fw-bold border-0"
 									style={{
 										backgroundColor: "var(--desert-terracotta)",
 										borderRadius: "10px",
@@ -97,7 +106,7 @@ export default function QuranPage() {
 				</section>
 
 				{/* Quick Filter */}
-				<div className=" d-flex align-items-center justify-content-between gap-3 mb-4 py-2 px-2 flex-nowrap">
+				<div className="app-list-bar d-flex align-items-center justify-content-between gap-3 mb-4 py-2 px-2 flex-nowrap">
 					<div
 						className="d-flex gap-2 overflow-auto no-scrollbar flex-nowrap flex-grow-1"
 						style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}

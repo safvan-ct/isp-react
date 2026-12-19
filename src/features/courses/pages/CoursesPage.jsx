@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
+import ListSearch from "../../../components/ListSearch";
 import { getCourses } from "../services/coursesApi";
 import { getSiteLanguage } from "../../../services/siteLanguage";
 
@@ -284,8 +285,16 @@ export default function CoursesPage() {
 	return (
 		<div style={{ backgroundColor: "var(--desert-sand)", minHeight: "80vh" }}>
 			<main className="container py-4 text-start">
+				<h1 className="visually-hidden d-lg-none">Courses</h1>
+				<ListSearch
+					value={searchTerm}
+					onChange={setSearchTerm}
+					placeholder="Search course"
+					label="Search course by topic, title or scholar"
+				/>
+
 				{/* Header Banner */}
-				<section className="courses-header-banner mb-5 shadow-sm text-start">
+				<section className="courses-header-banner mb-5 shadow-sm text-start d-none d-lg-block">
 					<div className="row align-items-center g-4">
 						<div className="col-lg-7">
 							<span
@@ -307,7 +316,7 @@ export default function CoursesPage() {
 								scholarship.
 							</p>
 						</div>
-						<div className="col-lg-5 text-lg-end text-start d-none d-lg-block">
+						<div className="col-lg-5 text-lg-end text-start">
 							<div className="d-flex flex-column gap-2 align-items-lg-end">
 								<div
 									className="d-flex align-items-center gap-3 bg-dark bg-opacity-50 p-3 rounded-3 border border-secondary"
@@ -345,9 +354,9 @@ export default function CoursesPage() {
 				</section>
 
 				{/* Search & Discipline Filters (Sticky Bar) */}
-				<div className="sticky-filter-bar mb-4 py-2">
+				<div className="app-list-bar sticky-filter-bar mb-4 py-2">
 					<div className="row align-items-center g-3">
-						<div className="col-lg-4 col-xl-4">
+						<div className="col-lg-4 col-xl-4 d-none d-lg-block">
 							<div className="search-input-group d-flex align-items-center p-1 bg-white rounded-3 border border-light">
 								<i className="bi bi-search text-muted ms-2 me-2"></i>
 								<input
@@ -367,7 +376,7 @@ export default function CoursesPage() {
 									</button>
 								)}
 								<button
-									className="btn btn-sm text-white px-3 fw-bold border-0 d-none d-lg-inline-block"
+									className="btn btn-sm text-white px-3 fw-bold border-0"
 									style={{
 										backgroundColor: "var(--desert-terracotta)",
 										borderRadius: "10px",

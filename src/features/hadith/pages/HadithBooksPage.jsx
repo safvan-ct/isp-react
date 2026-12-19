@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import ListSearch from "../../../components/ListSearch";
 import { useHadithBooks } from "../hooks/useHadith";
 import { getSiteLanguage } from "../../../services/siteLanguage";
 
@@ -147,8 +148,16 @@ export default function HadithBooksPage() {
 	return (
 		<div style={{ backgroundColor: "var(--desert-sand)", minHeight: "80vh" }}>
 			<main className="container py-4 text-start">
+				<h1 className="visually-hidden d-lg-none">Hadith Collections</h1>
+				<ListSearch
+					value={searchTerm}
+					onChange={setSearchTerm}
+					placeholder="Search book"
+					label="Search book by name"
+				/>
+
 				{/* Header & Interactive Search Banner */}
-				<section className="hadith-header-banner mb-4 shadow-sm text-start">
+				<section className="hadith-header-banner mb-4 shadow-sm text-start d-none d-lg-block">
 					<div className="row align-items-center g-4">
 						<div className="col-lg-7">
 							<span
@@ -176,7 +185,7 @@ export default function HadithBooksPage() {
 									onChange={(e) => setSearchTerm(e.target.value)}
 								/>
 								<button
-									className="btn btn-sm text-white px-3 fw-bold border-0 d-none d-lg-inline-block"
+									className="btn btn-sm text-white px-3 fw-bold border-0"
 									style={{
 										backgroundColor: "var(--desert-terracotta)",
 										borderRadius: "10px",
@@ -190,7 +199,7 @@ export default function HadithBooksPage() {
 				</section>
 
 				{/* Collection Category Filter Tabs */}
-				<div className="sticky-filter-bar d-flex align-items-center justify-content-between gap-3 mb-4 py-2 px-2 flex-nowrap">
+				<div className="app-list-bar sticky-filter-bar d-flex align-items-center justify-content-between gap-3 mb-4 py-2 px-2 flex-nowrap">
 					<div
 						className="d-flex align-items-center gap-2 overflow-auto no-scrollbar flex-nowrap py-1 flex-grow-1"
 						style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}

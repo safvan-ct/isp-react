@@ -34,7 +34,7 @@ npm run build                    # writes dist/ (not in git); ask first
 ```
 index.html                         loads Bootstrap, Bootstrap Icons and the fonts from a CDN
 src/app/AppRouter.jsx              all routes
-src/components/                    Layout, Navbar, BottomNav, Footer, BrandLogo, and HomePage
+src/components/                    Layout, Navbar, BottomNav, ListSearch, Footer, BrandLogo, and HomePage
 src/components/appNavigation.js    main links, and title and back link of each screen
 src/features/{quran,hadith,courses}/
     pages/                         one file per screen
@@ -134,6 +134,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
   - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
   - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
+  - The Quran, Hadees and Courses lists have their search (`ListSearch`) over the app bar, right of the title (layer 1061), and their filters in a sticky bar, `app-list-bar`. Their banner and its search field show on desktop only, with the same state.
 - Every page must work on a phone.
 
 ## 9. Saved in the browser

@@ -2752,9 +2752,6 @@ footer a:hover {
         padding: 1.25rem 0;
     }
 
-    .courses-header-banner,
-    .hadith-header-banner,
-    .surah-header-banner,
     .book-header-banner,
     .chapter-banner,
     .surah-banner,
@@ -2806,6 +2803,95 @@ footer a:hover {
 
     .detail-card[id] {
         scroll-margin-top: calc(var(--app-bar-h) + 60px);
+    }
+
+    /* Filters of a list: stay below the app bar */
+    .app-list-bar {
+        position: sticky;
+        top: var(--app-bar-h);
+        z-index: 1010;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.6rem !important;
+        margin-top: -1rem;
+        margin-bottom: 1rem !important;
+        padding: 0.5rem 0 !important;
+        border-bottom: 0;
+    }
+
+    /* Background and line over the full width of the screen */
+    .app-list-bar::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 50%;
+        z-index: -1;
+        width: 100vw;
+        transform: translateX(-50%);
+        background: var(--desert-sand);
+        border-bottom: 1px solid var(--desert-dune);
+    }
+
+    /* Filters scroll up to the screen edge */
+    .app-list-bar > .no-scrollbar,
+    .app-list-bar .courses-filter-row {
+        margin-inline: -0.75rem;
+        padding-inline: 0.75rem;
+    }
+
+    .app-list-bar .filter-btn,
+    .app-list-bar .filter-pill-btn {
+        min-height: 34px;
+        padding: 0.25rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    /* Lies over the app bar, to the right of the title */
+    .app-search {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 8px);
+        right: 0.75rem;
+        z-index: 1061;
+        display: flex;
+        align-items: center;
+        width: min(360px, calc(100vw - 7.25rem));
+        height: 40px;
+        padding-left: 0.9rem;
+        border: 1px solid var(--desert-dune);
+        border-radius: 20px;
+        background: var(--desert-sand-card);
+        color: var(--desert-muted);
+    }
+
+    .app-search:focus-within {
+        border-color: var(--desert-terracotta);
+        box-shadow: 0 0 0 1px var(--desert-terracotta);
+    }
+
+    .app-search input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0 0.75rem;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--desert-night);
+        text-overflow: ellipsis;
+    }
+
+    .app-search input::placeholder {
+        color: var(--desert-muted);
+        opacity: 1;
+    }
+
+    .app-search button {
+        flex-shrink: 0;
+        width: 40px;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        color: inherit;
     }
 
     .courses-filter-row {
