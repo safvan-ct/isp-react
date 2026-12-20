@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import useSavedNumber from "../../../hooks/useSavedNumber";
+import BookArrow from "../components/BookArrow";
 import ChapterHeading from "../components/ChapterHeading";
 import ChapterSheet from "../components/ChapterSheet";
 import FindHadith from "../components/FindHadith";
 import HadithCard from "../components/HadithCard";
 import HadithSettings from "../components/HadithSettings";
-import { useBookHadiths, useHadithChapters } from "../hooks/useHadith";
+import {
+	useBookHadiths,
+	useBookNeighbours,
+	useHadithChapters,
+} from "../hooks/useHadith";
 
 /** Transparent layer behind an open dropdown or sheet: a tap closes it. */
 function TapOutside({ onClose }) {
@@ -39,6 +44,7 @@ export default function HadithDetailPage() {
 		loadUntil,
 		loadMore,
 	} = useBookHadiths(bookSlug);
+	const neighbours = useBookNeighbours(book);
 
 	const [openPanel, setOpenPanel] = useState(null); // "chapters" | "find" | "settings"
 	const [target, setTarget] = useState(null); // the hadith to scroll to
@@ -95,6 +101,11 @@ export default function HadithDetailPage() {
 		}
 		setOpenPanel(null);
 		navigate(`/hadith/${hadith.bookSlug}`, { state: { hadithId: hadith.id } });
+	};
+
+	const closeForNextBook = () => {
+		setOpenPanel(null);
+		setJumpError(false);
 	};
 
 	// Load more near the end of the list
@@ -157,7 +168,23 @@ export default function HadithDetailPage() {
 		>
 			<div className="sticky-reader-bar py-2">
 				<div className="container d-flex align-items-center justify-content-between gap-2">
-					<div className="reader-title text-truncate">{title}</div>
+					<div className="book-switch">
+						{neighbours.isAvailable && (
+							<BookArrow
+								direction="previous"
+								book={neighbours.previous}
+								onOpen={closeForNextBook}
+							/>
+						)}
+						<div className="reader-title text-truncate">{title}</div>
+						{neighbours.isAvailable && (
+							<BookArrow
+								direction="next"
+								book={neighbours.next}
+								onOpen={closeForNextBook}
+							/>
+						)}
+					</div>
 
 					<div className="d-flex align-items-center gap-lg-2 flex-shrink-0">
 						{chapters.length > 0 && (

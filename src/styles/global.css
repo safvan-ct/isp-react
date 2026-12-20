@@ -1119,6 +1119,40 @@ footer a:hover {
     font-weight: 700;
 }
 
+/* Title of the book between the arrows to the books before and after it */
+.book-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.book-arrow {
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--desert-dune);
+    border-radius: 50%;
+    background: var(--desert-sand);
+    color: var(--desert-night);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+a.book-arrow:hover {
+    border-color: var(--desert-gold);
+    background: var(--desert-gold);
+    color: #fff;
+}
+
+.book-arrow:disabled {
+    opacity: 0.35;
+}
+
 @media (min-width: 992px) {
     /* Jumps stop below the navbar and the reader bar */
     .hadith-entry {
@@ -3136,6 +3170,28 @@ footer a:hover {
     .reader-title {
         padding-left: 0.25rem;
         font-size: 1.1rem;
+    }
+
+    /* Narrow, so that the title keeps room beside the icons */
+    .book-switch {
+        gap: 0;
+    }
+
+    .book-switch .book-arrow {
+        width: 36px;
+        height: 44px;
+        border: 0;
+        background: transparent;
+        color: var(--desert-night);
+        font-size: 1rem;
+    }
+
+    .book-switch .book-arrow + .reader-title {
+        padding-left: 0;
+    }
+
+    .book-switch a.book-arrow:active {
+        background: var(--desert-dune);
     }
 
     /* Hangs from the bar; the wide shadow dims the page, as with the sheets */

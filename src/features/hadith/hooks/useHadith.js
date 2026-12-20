@@ -49,6 +49,34 @@ export function useHadithCollectionBooks(type, collectionSlug) {
   return { ...result, loading: result.key !== key };
 }
 
+/**
+ * The books before and after this one in its collection; null at the ends.
+ * `isAvailable` is false until the list of books is there, and when there is only one book.
+ * The list is loaded once per collection, not again for each book.
+ */
+export function useBookNeighbours(book) {
+  const { type, slug } = book?.collection || {};
+  const [books, setBooks] = useState([]);
+
+  useEffect(() => {
+    if (!type || !slug) return; // also while the next book loads: keep the list
+    let ignore = false;
+    getHadithBooks(type, slug)
+      .then((items) => !ignore && setBooks(items))
+      .catch(() => {}); // logged by the service; the book is readable without it
+    return () => {
+      ignore = true;
+    };
+  }, [type, slug]);
+
+  const index = book ? books.findIndex((b) => b.id === book.id) : -1;
+  return {
+    previous: books[index - 1] || null,
+    next: (index >= 0 && books[index + 1]) || null,
+    isAvailable: index >= 0 && books.length > 1,
+  };
+}
+
 /** The chapters of a book. Empty while loading, on an error, and for a book without chapters. */
 export function useHadithChapters(bookSlug) {
   const [result, setResult] = useState({ slug: null, chapters: [] });
