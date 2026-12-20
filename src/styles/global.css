@@ -961,57 +961,6 @@ footer a:hover {
    ======================================================= */
 /* Navbar */
 /* Breadcrumbs */
-/* Book Overview Banner */
-.book-header-banner {
-    background: linear-gradient(135deg, #2A241E 0%, #17130F 100%);
-    color: var(--desert-sand);
-    border-radius: 24px;
-    padding: 1.75rem 1.5rem;
-    border: 1px solid rgba(194, 150, 83, 0.25);
-    position: relative;
-    overflow: hidden;
-}
-
-.book-header-banner::after {
-    content: attr(data-arabic-name);
-    position: absolute;
-    right: 20px;
-    bottom: -30px;
-    font-size: 8rem;
-    color: rgba(194, 150, 83, 0.05);
-    font-family: var(--font-quranic);
-    pointer-events: none;
-    white-space: nowrap;
-}
-
-.stat-pill {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(194, 150, 83, 0.3);
-    border-radius: 12px;
-    padding: 0.5rem 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.book-stat-pills .stat-pill {
-    white-space: nowrap;
-}
-
-@media (max-width: 575.98px) {
-    .book-stat-pills {
-        width: 100%;
-        flex-wrap: nowrap !important;
-        gap: 0.4rem !important;
-    }
-
-    .book-stat-pills .stat-pill {
-        flex: 1 1 0;
-        justify-content: center;
-        padding: 0.45rem 0.5rem;
-    }
-}
-
 /* Search & Filter Bar */
 .search-input-group {
     background: #FFFFFF;
@@ -1019,85 +968,6 @@ footer a:hover {
     padding: 0.35rem 0.6rem;
     border: 1px solid var(--desert-dune);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-}
-
-/* Chapter (Kitab) Card */
-.chapter-card {
-    background: var(--desert-sand-card);
-    border: 1px solid var(--desert-dune);
-    border-radius: 18px;
-    padding: 1.25rem 1.4rem;
-    transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    overflow: hidden;
-    height: 100%;
-}
-
-.chapter-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--desert-gold);
-    box-shadow: 0 10px 22px rgba(31, 27, 22, 0.08);
-    color: inherit;
-}
-
-.chapter-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background: transparent;
-    border-radius: 18px 0 0 18px;
-    transition: background 0.2s ease;
-}
-
-.chapter-card:hover::before {
-    background: var(--desert-terracotta);
-}
-
-/* Geometric Star/Diamond Badge for Chapter Index */
-.chapter-number-badge {
-    width: 44px;
-    height: 44px;
-    background: var(--desert-sand);
-    border: 1px solid var(--desert-dune);
-    color: var(--desert-terracotta);
-    font-weight: 700;
-    font-size: 0.95rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    transform: rotate(45deg);
-    transition: all 0.25s ease;
-    flex-shrink: 0;
-}
-
-.chapter-number-badge span {
-    transform: rotate(-45deg);
-}
-
-.chapter-card:hover .chapter-number-badge {
-    background: var(--desert-terracotta);
-    color: #FFFFFF;
-    border-color: var(--desert-terracotta);
-}
-
-.hadith-range-tag {
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: rgba(194, 150, 83, 0.12);
-    color: #8C6527;
-    border: 1px solid rgba(194, 150, 83, 0.25);
-    padding: 0.25rem 0.65rem;
-    border-radius: 20px;
-    white-space: nowrap;
 }
 
 /* Line clamp utility classes */
@@ -1113,25 +983,6 @@ footer a:hover {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
-
-.section-category-header {
-    color: var(--desert-terracotta);
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.section-category-header::after {
-    content: "";
-    flex-grow: 1;
-    height: 1px;
-    background: var(--desert-dune);
 }
 
 /* Footer */
@@ -1261,6 +1112,101 @@ footer a:hover {
     margin-bottom: 1.5rem;
 }
 
+/* Reading page of a hadith book */
+.reader-title {
+    min-width: 0;
+    font-weight: 700;
+}
+
+@media (min-width: 992px) {
+    /* Jumps stop below the navbar and the reader bar */
+    .hadith-entry {
+        scroll-margin-top: 140px;
+    }
+
+    .chapter-sheet {
+        right: 0;
+        left: auto;
+        transform: none;
+        width: 380px;
+        max-height: 60vh;
+        margin-top: 0.25rem;
+    }
+}
+
+.chapter-heading {
+    margin: 2rem 0 1rem;
+}
+
+.chapter-heading-number {
+    color: var(--desert-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.chapter-heading h2 {
+    margin-bottom: 0;
+    color: var(--desert-terracotta);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.hadith-number {
+    color: var(--desert-terracotta);
+    font-weight: 700;
+}
+
+.chapter-sheet-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--desert-dune);
+    background: #fff;
+}
+
+.chapter-sheet-row {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    color: var(--desert-night);
+    font-size: 0.88rem;
+    white-space: normal;
+}
+
+.chapter-sheet-row:active {
+    background: var(--desert-dune);
+}
+
+.chapter-sheet-number {
+    flex-shrink: 0;
+    min-width: 2rem;
+    color: var(--desert-terracotta);
+    font-weight: 700;
+}
+
+/* A page is loading, or a jump failed */
+.reader-status {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    z-index: 1040;
+    transform: translateX(-50%);
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+    background: var(--desert-night);
+    color: #fff;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.reader-status button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
 /* Hadith Card */
 .hadith-card {
     background: var(--desert-sand-card);
@@ -1280,47 +1226,6 @@ footer a:hover {
 .hadith-card.highlighted {
     border-left: 4px solid var(--desert-terracotta);
     background: #FFFDF9;
-}
-
-/* Hadith Number Badge */
-.hadith-number-badge {
-    flex: 0 0 auto;
-    display: inline-grid;
-    width: clamp(2rem, 4vw, 2.3rem);
-    aspect-ratio: 1;
-    place-items: center;
-    padding: 0.15rem;
-    background: var(--desert-sand);
-    border: 1px solid var(--desert-gold);
-    border-radius: 50%;
-    color: var(--desert-terracotta);
-    font-weight: 700;
-    font-size: clamp(0.7rem, 1.8vw, 0.95rem);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    text-align: center;
-    box-shadow: 0 2px 5px rgba(93, 57, 31, 0.1);
-}
-
-.hadith-number-badge span {
-    max-width: 100%;
-    padding-inline: 0.1rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.hadith-inline-number {
-    display: inline-block;
-    min-width: 1.6rem;
-    margin-left: 0.2rem;
-    padding: 0.08rem 0.35rem;
-    border: 1px solid var(--desert-dune);
-    border-radius: 3px;
-    background: var(--desert-sand);
-    color: var(--desert-terracotta);
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
 }
 
 /* Global back-to-top control */
@@ -1357,10 +1262,6 @@ footer a:hover {
 }
 
 @media (max-width: 575.98px) {
-    .hadith-number-badge {
-        width: 2rem;
-    }
-
     .hadith-card-header {
         flex-wrap: nowrap !important;
     }
@@ -1368,10 +1269,6 @@ footer a:hover {
     .hadith-card-header-details {
         flex: 1 1 auto;
         min-width: 0;
-    }
-
-    .hadith-card-header-actions {
-        flex: 0 0 auto;
     }
 }
 
@@ -2833,7 +2730,6 @@ footer a:hover {
         padding: 1.25rem 0;
     }
 
-    .book-header-banner,
     .chapter-banner,
     .surah-banner,
     .course-hero-banner {
@@ -2843,7 +2739,6 @@ footer a:hover {
     }
 
     .surah-card,
-    .chapter-card,
     .book-card {
         padding: 1rem;
         border-radius: 16px;
@@ -2862,7 +2757,6 @@ footer a:hover {
 
     /* Touch */
     .surah-card:active,
-    .chapter-card:active,
     .book-card:active,
     .lesson-row:active,
     .lms-nav-item:active {
@@ -3032,17 +2926,17 @@ footer a:hover {
         min-height: 48px;
     }
 
-    /* Surah page: one bar, and the verses as a continuous list */
-    html:has(.surah-reader) {
+    /* Surah and hadith page: one bar, and the text as a continuous list */
+    html:has(.reader-page) {
         scroll-padding: calc(var(--app-bar-h) + 0.5rem) 0 calc(var(--tab-bar-h) + 5rem);
     }
 
-    body:has(.surah-reader) .navbar-desert {
+    body:has(.reader-page) .navbar-desert {
         background: var(--desert-sand);
     }
 
     /* The reader bar lies over the app bar, to the right of the back arrow */
-    .surah-reader .sticky-reader-bar {
+    .reader-page .sticky-reader-bar {
         position: fixed;
         top: env(safe-area-inset-top, 0px);
         left: 56px;
@@ -3055,13 +2949,13 @@ footer a:hover {
         box-shadow: none;
     }
 
-    .surah-reader .sticky-reader-bar .container {
+    .reader-page .sticky-reader-bar .container {
         max-width: none;
         height: 100%;
         padding: 0;
     }
 
-    .surah-reader .sticky-reader-bar .container .position-relative > .btn {
+    .reader-page .sticky-reader-bar .container .position-relative > .btn {
         width: auto;
         max-width: 100% !important;
         justify-content: flex-start !important;
@@ -3071,7 +2965,7 @@ footer a:hover {
         font-size: 1.1rem !important;
     }
 
-    .surah-reader .reader-btn {
+    .reader-page .reader-btn {
         width: 44px;
         height: 44px;
         padding: 0;
@@ -3082,25 +2976,87 @@ footer a:hover {
         font-size: 1.25rem;
     }
 
-    .surah-reader .reader-btn:active {
+    .reader-page .reader-btn:active {
         background: var(--desert-dune);
     }
 
-    .surah-reader .reader-btn span {
+    .reader-page .reader-btn span {
         display: none !important;
     }
 
     /* The open sheet dims the whole bar, also the button beside it */
-    .surah-reader .position-relative:has(> .surah-select-dropdown),
-    .surah-reader .position-relative:has(> .settings-dropdown) {
+    .reader-page .position-relative:has(> .surah-select-dropdown),
+    .reader-page .position-relative:has(> .settings-dropdown) {
         z-index: 1051 !important;
     }
 
-    .surah-reader .surah-select-dropdown,
-    .surah-reader .settings-dropdown {
+    .reader-page .surah-select-dropdown,
+    .reader-page .settings-dropdown {
         bottom: 0;
         max-height: 70vh;
         padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .reader-title {
+        padding-left: 0.25rem;
+        font-size: 1.1rem;
+    }
+
+    .reader-status {
+        bottom: calc(var(--tab-bar-h) + 1rem);
+    }
+
+    .chapter-heading {
+        margin: 0 -0.75rem;
+        padding: 1.25rem 0.75rem 0.5rem;
+        border-top: 1px solid var(--desert-dune);
+    }
+
+    .chapter-heading h2 {
+        font-size: 1.05rem;
+    }
+
+    .hadith-reader .hadith-card {
+        margin: 0 -0.75rem;
+        padding: 0.75rem 0.75rem 1.25rem;
+        border: 0;
+        border-top: 1px solid var(--desert-dune);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none !important;
+    }
+
+    /* No second line below the heading of the page or of a chapter */
+    .hadith-reader .collection-heading {
+        margin-bottom: 0;
+    }
+
+    .hadith-reader .chapter-banner + .hadith-entry > .chapter-heading,
+    .hadith-reader .chapter-banner + .hadith-entry > div > .hadith-card,
+    .hadith-reader .chapter-heading + div > .hadith-card {
+        border-top: 0;
+    }
+
+    .hadith-reader .hadith-card.highlighted {
+        border-left: 4px solid var(--desert-terracotta);
+        background: var(--desert-sand-card);
+    }
+
+    .hadith-reader .hadith-card-header {
+        margin-bottom: 0.5rem !important;
+        padding-bottom: 0 !important;
+        border: 0 !important;
+    }
+
+    .hadith-reader .hadith-action-btn {
+        flex-shrink: 0;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .hadith-reader .bab-header-card {
+        margin: 1rem 0;
+        padding: 0.85rem 1rem;
     }
 
     .surah-heading {

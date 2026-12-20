@@ -5,7 +5,6 @@ import QuranPage from '../features/quran/pages/QuranPage';
 import SurahPage from '../features/quran/pages/SurahPage';
 import HadithCollectionsPage from '../features/hadith/pages/HadithCollectionsPage';
 import HadithBooksPage from '../features/hadith/pages/HadithBooksPage';
-import HadithChaptersPage from '../features/hadith/pages/HadithChaptersPage';
 import HadithDetailPage from '../features/hadith/pages/HadithDetailPage';
 import CoursesPage from '../features/courses/pages/CoursesPage';
 import TrackPage from '../features/courses/pages/TrackPage';
@@ -38,8 +37,8 @@ export const router = createBrowserRouter([
         element: <HadithBooksPage />,
       },
       {
-        path: 'hadith/:bookId',
-        element: <HadithChaptersPage />,
+        path: 'hadith/:bookSlug',
+        element: <HadithDetailPage />,
       },
       {
         path: 'hadith/:bookSlug/:chapterSlug',

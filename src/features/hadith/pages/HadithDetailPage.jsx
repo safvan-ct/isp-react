@@ -1,605 +1,207 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import useSavedNumber from "../../../hooks/useSavedNumber";
-import { useHadithList, useHadithChaptersMinimal } from "../hooks/useHadith";
-import { getSiteLanguage } from "../../../services/siteLanguage";
+import ChapterSheet from "../components/ChapterSheet";
+import HadithCard from "../components/HadithCard";
+import HadithSettings from "../components/HadithSettings";
+import { useBookHadiths, useHadithChapters } from "../hooks/useHadith";
 
+const hasArabic = (text) => /[\u0600-\u06FF]/.test(text);
+
+/** Transparent layer behind an open dropdown or sheet: a tap closes it. */
+function TapOutside({ onClose }) {
+	return (
+		<div
+			className="position-fixed top-0 start-0 w-100 h-100"
+			style={{ zIndex: -1 }}
+			onClick={onClose}
+		/>
+	);
+}
+
+/**
+ * All hadiths of a book in one list, with the chapter names as headings.
+ * With a chapter in the address it opens at that chapter.
+ */
 export default function HadithDetailPage() {
 	const { bookSlug, chapterSlug } = useParams();
-	const navigate = useNavigate();
-
-	// Fetch minimal chapter list (all=1&minimal=1) for filter bar dropdown & header info
-	const { book: navBook, chapters } = useHadithChaptersMinimal(bookSlug);
-
-	// Chapter Hadith list hook (when URL is /hadith/:bookSlug/:chapterSlug)
+	const chapters = useHadithChapters(bookSlug);
 	const {
 		hadiths,
-		book: apiBook,
-		chapter: apiChapter,
+		book,
+		hasMore,
+		error,
 		loading,
 		loadingMore,
-		nextCursor,
+		loadUntil,
 		loadMore,
-		error,
-	} = useHadithList(bookSlug, chapterSlug);
+	} = useBookHadiths(bookSlug);
 
-	// UI states
-	const [expandedHeadings, setExpandedHeadings] = useState({});
-	const [bookmarks, setBookmarks] = useState({});
-	const [copiedHadith, setCopiedHadith] = useState(null);
-	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-	const [arabicFontSize, setArabicFontSize] = useSavedNumber("hadith_arabic_size", 22, 20, 48);
-	const [translationFontSize, setTranslationFontSize] = useSavedNumber("hadith_translation_size", 15, 12, 24);
+	const [openPanel, setOpenPanel] = useState(null); // "chapters" | "settings"
+	const [target, setTarget] = useState(null); // the hadith to scroll to
+	const [jumpError, setJumpError] = useState(false);
+
+	// Reader options
+	const [arabicSize, setArabicSize] = useSavedNumber("hadith_arabic_size", 22, 20, 48);
+	const [translationSize, setTranslationSize] = useSavedNumber("hadith_translation_size", 15, 12, 24);
 	const [showTranslation, setShowTranslation] = useState(true);
 	const [isSideBySide, setIsSideBySide] = useState(false);
+	const [lang, setLang] = useState("en");
 
-	// Translation states
-	const [selectedLang, setSelectedLang] = useState("en"); // 'en' | 'ml' | 'hi'
-	const [translations, setTranslations] = useState({}); // { [hadithId_field]: string }
-	const [translating, setTranslating] = useState({}); // { [hadithId]: boolean }
-	const translationCache = useRef({});
-
-	const LANGUAGES = [
-		{ code: "en", label: "EN", name: "English" },
-		{ code: "ml", label: "ML", name: "മലയാളം" },
-		{ code: "hi", label: "HI", name: "हिन्दी" },
-	];
-
-	/** Split text into chunks of at most `maxLen` chars, breaking at sentence boundaries */
-	const chunkText = (text, maxLen = 400) => {
-		if (text.length <= maxLen) return [text];
-		const chunks = [];
-		let remaining = text;
-		while (remaining.length > maxLen) {
-			// Try to break at a sentence boundary (". ") within the allowed length
-			let cut = remaining.lastIndexOf(". ", maxLen);
-			if (cut <= 0) {
-				// Fallback: break at last space within maxLen
-				cut = remaining.lastIndexOf(" ", maxLen);
-			}
-			if (cut <= 0) cut = maxLen; // Hard cut if no space found
-			chunks.push(remaining.slice(0, cut + 1).trim());
-			remaining = remaining.slice(cut + 1).trim();
-		}
-		if (remaining.length > 0) chunks.push(remaining);
-		return chunks;
-	};
-
-	/** Translate a single chunk via Google Translate free endpoint */
-	const translateChunk = async (text, targetLang) => {
-		const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
-		const res = await fetch(url);
-		if (!res.ok) throw new Error(`HTTP ${res.status}`);
-		const data = await res.json();
-		return data[0]?.map((c) => c[0]).join("") || text;
-	};
-
-	/** Translate a full (possibly long) string, chunking as needed */
-	const translateText = async (text, targetLang) => {
-		if (!text || targetLang === "en") return text;
-		const cacheKey = `${targetLang}::${text.slice(0, 80)}`;
-		if (translationCache.current[cacheKey])
-			return translationCache.current[cacheKey];
+	/** Go to the first hadith that passes the test, also when it is not loaded yet. */
+	const jumpTo = async (test, isHighlighted = false) => {
+		setOpenPanel(null);
+		setJumpError(false);
 		try {
-			const chunks = chunkText(text, 400);
-			const translated = (
-				await Promise.all(chunks.map((c) => translateChunk(c, targetLang)))
-			).join(" ");
-			translationCache.current[cacheKey] = translated;
-			return translated;
+			const hadith = await loadUntil(test);
+			if (hadith) setTarget({ id: hadith.id, isHighlighted });
 		} catch {
-			return text; // fallback to original on error
+			setJumpError(true);
 		}
 	};
 
-	/** Translate all loaded hadiths to the chosen language */
-	const translateAll = async (lang) => {
-		if (lang === "en") {
-			setTranslations({});
-			return;
-		}
-		const pending = {};
-		hadiths.forEach((h) => {
-			pending[h.id] = true;
-		});
-		setTranslating(pending);
-
-		const results = {};
-		await Promise.all(
-			hadiths.map(async (h) => {
-				const heading = getEnHeading(h);
-				const body = getTranslation(h);
-				const [tHeading, tBody] = await Promise.all([
-					heading ? translateText(heading, lang) : Promise.resolve(""),
-					body ? translateText(body, lang) : Promise.resolve(""),
-				]);
-				results[`${h.id}_heading`] = tHeading;
-				results[`${h.id}_body`] = tBody;
-			}),
-		);
-
-		setTranslations(results);
-		setTranslating({});
-	};
-
-	/** When language changes, trigger translation */
-	const handleLangChange = (lang) => {
-		setSelectedLang(lang);
-		translateAll(lang);
-	};
-
-	/** When new hadiths load and a non-EN lang is active, translate new ones */
 	useEffect(() => {
-		if (selectedLang !== "en" && hadiths.length > 0) {
-			translateAll(selectedLang);
-		}
-	}, [hadiths.length]);
+		if (!target) return;
+		document
+			.getElementById(`hadith-${target.id}`)
+			?.scrollIntoView({ block: "start", behavior: "instant" });
+	}, [target]);
 
-	// Infinite scroll – load more when user reaches the bottom
-	const bottomRef = useRef(null);
+	// The chapter in the address, once its id is known
+	const startChapterId = chapters.find((c) => c.slug === chapterSlug)?.id;
+	const startedAtRef = useRef(null);
 	useEffect(() => {
-		if (!nextCursor) return;
+		if (!startChapterId || startedAtRef.current === startChapterId) return;
+		startedAtRef.current = startChapterId;
+		jumpTo((h) => h.chapterId === startChapterId);
+	});
+
+	// Load more near the end of the list
+	const endRef = useRef(null);
+	const canLoadMore = hasMore && !loadingMore && !error;
+	useEffect(() => {
+		if (!canLoadMore) return;
 		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting) loadMore();
-			},
-			{ threshold: 0.1 },
+			([entry]) => entry.isIntersecting && loadMore(),
+			{ rootMargin: "600px 0px" },
 		);
-		if (bottomRef.current) observer.observe(bottomRef.current);
+		observer.observe(endRef.current);
 		return () => observer.disconnect();
-	}, [nextCursor, loadMore]);
+	});
 
-	// Resolve active chapter from chapters list (for prev/next nav)
-	const currentChapterIndex = chapters.findIndex(
-		(c) => String(c.slug || c.id) === String(chapterSlug),
-	);
-	const activeChapter = chapters[currentChapterIndex] ?? apiChapter;
-
-	// Helper to extract translation name or title from chapter
-	const getChapterName = (chap) => {
-		if (!chap) return "";
-		const siteLang = getSiteLanguage();
-		const transObj =
-			chap.translations?.find((t) => t.lang === siteLang) ||
-			chap.translations?.find((t) => t.lang === "en") ||
-			chap.translations?.[0];
-		return chap.translation || chap.title || transObj?.name || chap.name || "";
-	};
-
-	// Display names
-	const siteLang = getSiteLanguage();
-	const targetBook = apiBook ?? navBook;
-	const bookTransObj =
-		targetBook?.translations?.find((t) => t.lang === siteLang) ||
-		targetBook?.translations?.find((t) => t.lang === "en") ||
-		targetBook?.translations?.[0];
-	const bookName =
-		targetBook?.translation ||
-		targetBook?.title ||
-		bookTransObj?.name ||
-		targetBook?.name ||
-		bookSlug;
-
-	const chapterName =
-		getChapterName(activeChapter) || getChapterName(apiChapter) || chapterSlug;
-
-	// Navigation helpers
-	const isPrevDisabled = currentChapterIndex <= 0 && chapters.length > 0;
-	const isNextDisabled =
-		chapters.length > 0 && currentChapterIndex >= chapters.length - 1;
-
-	const goToPrevChapter = () => {
-		if (currentChapterIndex > 0) {
-			const prev = chapters[currentChapterIndex - 1];
-			navigate(`/hadith/${bookSlug}/${prev.slug || prev.id}`);
-		}
-	};
-
-	const goToNextChapter = () => {
-		if (currentChapterIndex < chapters.length - 1) {
-			const next = chapters[currentChapterIndex + 1];
-			navigate(`/hadith/${bookSlug}/${next.slug || next.id}`);
-		}
-	};
-
-	// ── Hadith field extractors (matching real API shape) ─────────────
-	/** Arabic text is `hadith.text` */
-	const getArabic = (h) => h.text || "";
-	/** Translation is `hadith.translations[].text` */
-	const getTranslation = (h) => {
-		const lang = getSiteLanguage();
-		return (
-			h.translations?.find((t) => t.lang === lang)?.text ||
-			h.translations?.find((t) => t.lang === "en")?.text ||
-			h.translations?.[0]?.text ||
-			""
-		);
-	};
-	/** Arabic sub-heading (Bab) */
-	const getArabicHeading = (h) => h.heading || "";
-	/** Sub-heading translation */
-	const getEnHeading = (h) => {
-		const lang = getSiteLanguage();
-		return (
-			h.translations?.find((t) => t.lang === lang)?.heading ||
-			h.translations?.find((t) => t.lang === "en")?.heading ||
-			h.translations?.[0]?.heading ||
-			""
-		);
-	};
-	/** Narrator */
-	const getNarrator = (h) => {
-		const lang = getSiteLanguage();
-		return (
-			h.translations?.find((t) => t.lang === lang)?.narrator ||
-			h.translations?.find((t) => t.lang === "en")?.narrator ||
-			h.translations?.[0]?.narrator ||
-			""
-		);
-	};
-	/** Grade/status */
-	const getGrade = (h) => {
-		const lang = getSiteLanguage();
-		return (
-			h.translations?.find((t) => t.lang === lang)?.status ||
-			h.translations?.find((t) => t.lang === "en")?.status ||
-			h.status ||
-			""
-		);
-	};
-	/** Display number */
-	const getHadithNum = (h) => h.hadith_number ?? h.id;
-
-	// ── Handlers ──────────────────────────────────────────────────────
-	const toggleHeading = (id) =>
-		setExpandedHeadings((prev) => ({ ...prev, [id]: !prev[id] }));
-	const toggleBookmark = (id) =>
-		setBookmarks((prev) => ({ ...prev, [id]: !prev[id] }));
-	const handleCopy = (h) => {
-		const narrator = getNarrator(h);
-		const translation = getTranslation(h);
-		navigator.clipboard.writeText(
-			`${narrator ? `Narrator: ${narrator}\n` : ""}${translation}`,
-		);
-		setCopiedHadith(h.id);
-		setTimeout(() => setCopiedHadith(null), 2000);
-	};
-
-	// ── Loading / Error ───────────────────────────────────────────────
 	if (loading) {
 		return (
-			<div
-				className="text-center py-5"
-				style={{ backgroundColor: "var(--desert-sand)", minHeight: "80vh" }}
-			>
+			<div className="container py-5 text-center" style={{ minHeight: "80vh" }}>
 				<div className="spinner-border text-warning mt-5" role="status">
-					<span className="visually-hidden">Loading…</span>
+					<span className="visually-hidden">Loading hadiths...</span>
 				</div>
-				<p className="text-muted mt-2">Loading Prophetic traditions…</p>
 			</div>
 		);
 	}
 
-	if (error) {
+	if (!book) {
 		return (
 			<div className="container py-5 text-center" style={{ minHeight: "80vh" }}>
-				<div className="alert alert-danger mx-auto" role="alert">
+				<div className="alert alert-danger" role="alert">
 					<i className="bi bi-exclamation-triangle-fill me-2"></i>
-					Failed to load hadiths. Please try again.
+					This book was not found or failed to load.
 				</div>
-				<Link
-					to={`/hadith/${bookSlug}`}
-					className="btn btn-desert-primary mt-3"
-				>
-					Back to Book Index
+				<Link to="/hadith" className="btn btn-desert-primary mt-3">
+					All collections
 				</Link>
 			</div>
 		);
 	}
 
-	const hadithCount =
-		activeChapter?.hadith_count ?? apiChapter?.hadith_count ?? hadiths.length;
+	const { collection } = book;
+	const collectionPath = collection
+		? `/hadith/collection/${collection.type}/${collection.slug}`
+		: "/hadith";
+	const title = /^\d/.test(book.number) ? `${book.number}. ${book.name}` : book.name;
+	const totals = [
+		book.chapterCount > 0 &&
+			`${book.chapterCount} ${book.chapterCount === 1 ? "Chapter" : "Chapters"}`,
+		`${book.hadithCount.toLocaleString()} Ahadith`,
+	]
+		.filter(Boolean)
+		.join(" · ");
+	const chapterById = new Map(chapters.map((c) => [c.id, c]));
+	const togglePanel = (panel) =>
+		setOpenPanel((current) => (current === panel ? null : panel));
 
 	return (
-		<div style={{ backgroundColor: "var(--desert-sand)", minHeight: "80vh" }}>
-			{/* ── Sticky Reader Bar (SurahPage style) ─────────────────── */}
+		<div
+			className="hadith-reader reader-page"
+			style={{ backgroundColor: "var(--desert-sand)", minHeight: "80vh" }}
+		>
 			<div className="sticky-reader-bar py-2">
-				<div className="container d-flex align-items-center justify-content-between flex-nowrap gap-2">
-					{/* Left: Prev / Chapter Dropdown / Next */}
-					<div className="d-flex align-items-center gap-2 position-relative">
-						<button
-							className="reader-btn"
-							onClick={goToPrevChapter}
-							disabled={isPrevDisabled}
-							style={{
-								opacity: isPrevDisabled ? 0.5 : 1,
-								cursor: isPrevDisabled ? "not-allowed" : "pointer",
-							}}
-						>
-							<i className="bi bi-chevron-left"></i>{" "}
-							<span className="d-none d-sm-inline">Prev</span>
-						</button>
+				<div className="container d-flex align-items-center justify-content-between gap-2">
+					<div className="reader-title text-truncate">{title}</div>
 
-						{/* Custom Chapter Dropdown */}
+					<div className="d-flex align-items-center gap-lg-2 flex-shrink-0">
 						<div className="position-relative" style={{ zIndex: 1050 }}>
-							{isDropdownOpen && (
-								<div
-									className="position-fixed top-0 start-0 w-100 h-100"
-									style={{ zIndex: -1, background: "transparent" }}
-									onClick={() => setIsDropdownOpen(false)}
-								/>
+							{openPanel === "chapters" && (
+								<TapOutside onClose={() => setOpenPanel(null)} />
 							)}
 							<button
-								className="btn btn-sm border-secondary-subtle fw-bold d-flex align-items-center justify-content-between gap-2 px-3"
-								onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-								style={{
-									backgroundColor: "var(--desert-sand)",
-									borderRadius: "8px",
-									minWidth: "120px",
-									flexGrow: 1,
-									maxWidth: "200px",
-									fontSize: "0.85rem",
-									color: "var(--desert-night)",
-									border: "1px solid var(--desert-dune)",
-									transition: "all 0.2s ease",
-								}}
+								type="button"
+								className="reader-btn"
+								aria-label={chapters.length > 0 ? "Chapters and search" : "Search"}
+								aria-expanded={openPanel === "chapters"}
+								onClick={() => togglePanel("chapters")}
 							>
-								<span className="text-truncate">
-									{chapterName || "Select Chapter"}
-								</span>
 								<i
-									className={`bi bi-chevron-${isDropdownOpen ? "up" : "down"} small text-muted`}
+									className={`bi ${chapters.length > 0 ? "bi-list-ul" : "bi-search"} me-1`}
 								></i>
+								<span>{chapters.length > 0 ? "Chapters" : "Find"}</span>
 							</button>
-
-							{/* Dropdown overlay list */}
-							{isDropdownOpen && (
-								<div className="surah-select-dropdown py-1 mt-1 overflow-auto">
-									{chapters.map((c) => {
-										const slug = c.slug || c.id;
-										const name =
-											c.translation ||
-											c.title ||
-											c.translations?.find((t) => t.lang === "en")?.name ||
-											c.name;
-										const isSelected = String(slug) === String(chapterSlug);
-										return (
-											<button
-												key={c.id}
-												onClick={() => {
-													navigate(`/hadith/${bookSlug}/${slug}`);
-													setIsDropdownOpen(false);
-												}}
-												className="dropdown-item d-flex align-items-center justify-content-between px-3 py-2 border-0 bg-transparent text-start w-100"
-												style={{
-													fontSize: "0.85rem",
-													fontWeight: isSelected ? "700" : "500",
-													color: isSelected
-														? "var(--desert-terracotta)"
-														: "var(--desert-night)",
-													backgroundColor: isSelected
-														? "var(--desert-sand)"
-														: "transparent",
-													cursor: "pointer",
-													transition: "all 0.15s ease",
-												}}
-												onMouseEnter={(e) => {
-													if (!isSelected)
-														e.currentTarget.style.backgroundColor =
-															"rgba(247, 243, 235, 0.5)";
-												}}
-												onMouseLeave={(e) => {
-													if (!isSelected)
-														e.currentTarget.style.backgroundColor =
-															"transparent";
-												}}
-											>
-												<span className="text-truncate me-2">
-													{c.chapter_number || 0}. {name}
-												</span>
-												<span
-													className="font-quranic text-muted small"
-													dir="rtl"
-												>
-													{c.name}
-												</span>
-											</button>
-										);
-									})}
-								</div>
+							{openPanel === "chapters" && (
+								<ChapterSheet
+									book={book}
+									chapters={chapters}
+									onSelectChapter={(chapter) =>
+										jumpTo((h) => h.chapterId === chapter.id)
+									}
+									onSelectHadith={(id) => jumpTo((h) => h.id === id, true)}
+								/>
 							)}
 						</div>
 
-						<button
-							className="reader-btn"
-							onClick={goToNextChapter}
-							disabled={isNextDisabled}
-							style={{
-								opacity: isNextDisabled ? 0.5 : 1,
-								cursor: isNextDisabled ? "not-allowed" : "pointer",
-							}}
-						>
-							<span className="d-none d-sm-inline">Next</span>{" "}
-							<i className="bi bi-chevron-right"></i>
-						</button>
-					</div>
-
-					{/* Right: Reader View Settings */}
-					<div className="d-flex align-items-center gap-2">
 						<div className="position-relative" style={{ zIndex: 1050 }}>
-							{isSettingsOpen && (
-								<div
-									className="position-fixed top-0 start-0 w-100 h-100"
-									style={{ zIndex: -1, background: "transparent" }}
-									onClick={() => setIsSettingsOpen(false)}
-								/>
+							{openPanel === "settings" && (
+								<TapOutside onClose={() => setOpenPanel(null)} />
 							)}
 							<button
+								type="button"
 								className="reader-btn"
-								onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+								aria-label="Reader settings"
+								aria-expanded={openPanel === "settings"}
+								onClick={() => togglePanel("settings")}
 							>
-								<i className="bi bi-gear-fill me-1"></i>{" "}
-								<span className="d-none d-md-inline">Reader View</span>
+								<i className="bi bi-gear-fill me-1"></i>
+								<span>Reader View</span>
 							</button>
-
-							{/* Settings dropdown panel */}
-							{isSettingsOpen && (
-								<div
-									className="settings-dropdown p-3 mt-1"
-									style={{ minWidth: "220px" }}
-								>
-									{/* Toggle Translation switch */}
-									<div className="form-check form-switch mb-2">
-										<input
-											className="form-check-input"
-											type="checkbox"
-											id="toggleHadithTranslation"
-											checked={showTranslation}
-											onChange={() => setShowTranslation(!showTranslation)}
-										/>
-										<label
-											className="form-check-label small fw-semibold"
-											htmlFor="toggleHadithTranslation"
-										>
-											Translation
-										</label>
-									</div>
-
-									{/* Toggle Side-by-Side View switch */}
-									<div className="form-check form-switch mb-3">
-										<input
-											className="form-check-input"
-											type="checkbox"
-											id="toggleTwoSideView"
-											checked={isSideBySide}
-											onChange={() => setIsSideBySide(!isSideBySide)}
-										/>
-										<label
-											className="form-check-label small fw-semibold"
-											htmlFor="toggleTwoSideView"
-										>
-											Side-by-Side View
-										</label>
-									</div>
-
-									{showTranslation && (
-										<>
-											<h6 className="fw-bold mb-2 small text-uppercase">
-												Language
-											</h6>
-											<div className="d-flex gap-1 flex-wrap">
-												{LANGUAGES.map((lang) => (
-													<button
-														key={lang.code}
-														onClick={() => handleLangChange(lang.code)}
-														className="btn btn-sm fw-semibold px-3 py-1"
-														style={{
-															backgroundColor:
-																selectedLang === lang.code
-																	? "var(--desert-terracotta)"
-																	: "var(--desert-sand-card, #f0ebe0)",
-															color:
-																selectedLang === lang.code
-																	? "#fff"
-																	: "var(--desert-night)",
-															border:
-																selectedLang === lang.code
-																	? "1px solid var(--desert-terracotta)"
-																	: "1px solid var(--desert-dune)",
-															borderRadius: "20px",
-															fontSize: "0.78rem",
-															transition: "all 0.2s ease",
-														}}
-													>
-														{lang.label}
-														{/* <span className="ms-1 opacity-75" style={{ fontSize: "0.72rem" }}>
-															{lang.name}
-														</span> */}
-													</button>
-												))}
-											</div>
-											{Object.keys(translating).length > 0 && (
-												<span className="d-flex align-items-center gap-1 text-muted small mt-2">
-													<span
-														className="spinner-border spinner-border-sm"
-														role="status"
-													></span>
-													Translating…
-												</span>
-											)}
-										</>
-									)}
-
-									<hr
-										className="my-3"
-										style={{ borderColor: "var(--desert-dune)" }}
-									/>
-
-									{/* Arabic font size */}
-									<div className="mb-3">
-										<label className="small text-muted mb-1 d-flex justify-content-between">
-											<span>
-												<i className="bi bi-type me-1"></i>Arabic Size
-											</span>
-											<span
-												className="fw-bold"
-												style={{ color: "var(--desert-terracotta)" }}
-											>
-												{arabicFontSize}px
-											</span>
-										</label>
-										<input
-											type="range"
-											className="form-range"
-											min="20"
-											max="48"
-											step="2"
-											value={arabicFontSize}
-											onChange={(e) =>
-												setArabicFontSize(parseInt(e.target.value))
-											}
-										/>
-									</div>
-
-									{/* Translation font size */}
-									{showTranslation && (
-										<div>
-											<label className="small text-muted mb-1 d-flex justify-content-between">
-												<span>
-													<i className="bi bi-fonts me-1"></i>Translation Size
-												</span>
-												<span
-													className="fw-bold"
-													style={{ color: "var(--desert-terracotta)" }}
-												>
-													{translationFontSize}px
-												</span>
-											</label>
-											<input
-												type="range"
-												className="form-range"
-												min="12"
-												max="24"
-												step="1"
-												value={translationFontSize}
-												onChange={(e) =>
-													setTranslationFontSize(parseInt(e.target.value))
-												}
-											/>
-										</div>
-									)}
-								</div>
+							{openPanel === "settings" && (
+								<HadithSettings
+									showTranslation={showTranslation}
+									onShowTranslation={setShowTranslation}
+									isSideBySide={isSideBySide}
+									onSideBySide={setIsSideBySide}
+									lang={lang}
+									onLang={setLang}
+									arabicSize={arabicSize}
+									onArabicSize={setArabicSize}
+									translationSize={translationSize}
+									onTranslationSize={setTranslationSize}
+								/>
 							)}
 						</div>
 					</div>
 				</div>
 			</div>
 
-			{/* ── Main Content ─────────────────────────────────────────── */}
 			<main className="container py-4 text-start">
-				{/* Breadcrumbs */}
-				<nav aria-label="breadcrumb" className="mb-3">
+				<nav aria-label="breadcrumb" className="mb-3 d-none d-lg-block">
 					<ol className="breadcrumb small m-0">
 						<li className="breadcrumb-item">
 							<Link to="/" className="text-decoration-none">
@@ -608,309 +210,120 @@ export default function HadithDetailPage() {
 						</li>
 						<li className="breadcrumb-item">
 							<Link to="/hadith" className="text-decoration-none">
-								Hadith Library
+								Hadith Collections
 							</Link>
 						</li>
-						<li className="breadcrumb-item">
-							<Link to={`/hadith/${bookSlug}`} className="text-decoration-none">
-								{bookName}
-							</Link>
-						</li>
+						{collection && (
+							<li className="breadcrumb-item">
+								<Link to={collectionPath} className="text-decoration-none">
+									{collection.name}
+								</Link>
+							</li>
+						)}
 						<li className="breadcrumb-item active" aria-current="page">
-							{chapterName}
+							{book.name}
 						</li>
 					</ol>
 				</nav>
 
-				{/* Chapter Banner */}
-				<section
-					className="chapter-banner mb-4 shadow-sm text-start"
-					data-arabic-name={activeChapter?.name || apiChapter?.name || ""}
-				>
-					<div className="row align-items-center g-3">
-						<div className="col-md-7">
-							<div className="d-flex align-items-center gap-2 mb-2 flex-wrap">
-								{currentChapterIndex >= 0 && chapters.length > 0 && (
-									<span className="badge bg-warning text-dark px-3 py-1 fw-bold">
-										CH #{currentChapterIndex + 1} / {chapters.length}
-									</span>
-								)}
-								<span className="badge bg-outline-light border text-light px-2 py-1 text-uppercase">
-									{bookName}
-								</span>
-								<span className="badge bg-outline-light border text-light px-2 py-1">
-									{hadithCount} AHADITH
-								</span>
-							</div>
-							<h1 className="fw-bold display-6 mb-1 text-white">
-								{chapterName}
-							</h1>
-						</div>
-						<div className="col-md-5 text-end mt-3 mt-md-0">
-							<div
-								className="font-quranic display-4 fw-bold text-warning mb-0"
-								dir="rtl"
-								style={{ fontFamily: "var(--font-quranic)" }}
-							>
-								{activeChapter?.name || apiChapter?.name || ""}
-							</div>
-						</div>
-					</div>
+				{/* Phone, tablet */}
+				<header className="collection-heading d-lg-none">
+					<h1 className="collection-heading-name">{book.name}</h1>
+					{collection && (
+						<p className="collection-heading-info">{collection.name}</p>
+					)}
+					<p className="collection-heading-info">{totals}</p>
+				</header>
+
+				{/* Desktop */}
+				<section className="chapter-banner mb-4 shadow-sm d-none d-lg-block">
+					{collection && (
+						<span className="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold">
+							{collection.name}
+						</span>
+					)}
+					<h1 className="fw-bold display-6 mb-1 text-white">{title}</h1>
+					<p className="mb-0 opacity-75 small">{totals}</p>
 				</section>
 
-				{/* Hadith List */}
-				{hadiths.length === 0 ? (
-					<div className="alert alert-info py-4 text-center" role="alert">
-						<i className="bi bi-info-circle-fill me-2"></i>
-						No hadiths found for this chapter.
-					</div>
-				) : (
-					hadiths.map((hadith, index) => {
-						const arabicText = getArabic(hadith);
-						const translation = getTranslation(hadith);
-						const arabicHeading = getArabicHeading(hadith);
-						const enHeading = getEnHeading(hadith);
-						const narrator = getNarrator(hadith);
-						const grade = getGrade(hadith);
-						const hadithNum = getHadithNum(hadith);
-						const isBookmarked = bookmarks[hadith.id] || false;
-						const isCopied = copiedHadith === hadith.id;
-						const hasHeading = arabicHeading || enHeading;
-						const isExpanded = expandedHeadings[hadith.id] ?? false;
-
-						return (
-							<div key={hadith.id} className="text-start">
-								{/* Sub-chapter / Bab heading (shown when present) */}
-								{hasHeading && (
-									<div className="bab-header-card shadow-sm">
-										<div className="">
-											{arabicHeading && (
-												<div
-													className="font-quranic fs-4 fw-bold text-end"
-													dir="rtl"
-													style={{
-														color: "var(--desert-night)",
-														fontFamily: "var(--font-quranic)",
-													}}
-												>
-													{arabicHeading}
-												</div>
-											)}
-											<div>
-												{showTranslation &&
-													(translations[`${hadith.id}_heading`] ||
-														enHeading) && (
-														<h5 className="fw-bold mb-0 mt-1">
-															{translating[hadith.id] ? (
-																<span className="placeholder-glow d-block">
-																	<span className="placeholder col-8"></span>
-																</span>
-															) : (
-																translations[`${hadith.id}_heading`] ||
-																enHeading
-															)}
-														</h5>
-													)}
-											</div>
-										</div>
-									</div>
-								)}
-
-								{/* Hadith Card */}
-								<div
-									id={`h${hadith.id}`}
-									className={`hadith-card shadow-sm ${index === 0 ? "highlighted" : ""}`}
-								>
-									{/* Header row */}
-									<div className="hadith-card-header d-flex align-items-center justify-content-between border-bottom pb-2 mb-4 flex-wrap gap-2">
-										<div className="hadith-card-header-details d-flex align-items-center gap-3">
-											<div className="hadith-number-badge">
-												<span>{hadithNum}</span>
-											</div>
-											<div className="d-flex flex-wrap gap-1 align-items-center">
-												{grade && (
-													<span className="grade-badge-sahih me-1 text-capitalize">
-														{grade}
-													</span>
-												)}
-												<span className="badge bg-light text-dark border d-none d-sm-inline-block">
-													{chapterName}, Hadith {hadithNum}
-												</span>
-
-												<span className="badge bg-light text-dark border d-sm-inline-block">
-													Vol. {hadith.volume} · Ch. {hadith.chapter_number}
-												</span>
-											</div>
-										</div>
-
-										{/* Action toolbar */}
-										<div className="hadith-card-header-actions d-flex align-items-center gap-1">
-											{/* <button
-												className={`hadith-action-btn border-0 bg-transparent ${isBookmarked ? "text-warning" : "text-muted"}`}
-												title="Bookmark"
-												onClick={() => toggleBookmark(hadith.id)}
-											>
-												<i
-													className={`bi ${isBookmarked ? "bi-bookmark-fill" : "bi-bookmark"}`}
-												></i>
-											</button> */}
-											<button
-												className="hadith-action-btn border-0 bg-transparent"
-												title="Copy Text"
-												onClick={() => handleCopy(hadith)}
-											>
-												<i
-													className={`bi ${isCopied ? "bi-check2 text-success" : "bi-copy"}`}
-												></i>
-											</button>
-										</div>
-									</div>
-
-									{/* Narrator pill */}
-									{narrator && (
-										<div className="mb-3">
-											<span className="isnad-pill">
-												<i className="bi bi-diagram-3-fill"></i>
-												<span>
-													Narrator: <strong>{narrator}</strong>
-												</span>
-											</span>
-										</div>
-									)}
-
-									{/* Card Body: Side-by-Side or Stacked */}
-									{isSideBySide &&
-									showTranslation &&
-									(translations[`${hadith.id}_body`] ||
-										translation ||
-										translating[hadith.id]) ? (
-										<div className="row g-4 align-items-start">
-											{/* Left Column: Translation */}
-											<div className="col-md-6 order-2 order-md-1">
-												<div
-													className="hadith-translation fw-medium mb-2"
-													style={{
-														fontSize: `${translationFontSize}px`,
-														textAlign: "start",
-													}}
-												>
-													{translating[hadith.id] ? (
-														<span className="placeholder-glow d-block">
-															<span className="placeholder col-12 mb-1"></span>
-															<span className="placeholder col-10 mb-1"></span>
-															<span className="placeholder col-8"></span>
-														</span>
-													) : (
-														translations[`${hadith.id}_body`] || translation
-													)}
-												</div>
-											</div>
-
-											{/* Right Column: Arabic Text */}
-											<div className="col-md-6 order-1 order-md-2 border-start-md">
-												{arabicText && (
-													<div
-														className="hadith-arabic-text mb-2"
-														style={{
-															fontSize: `${arabicFontSize}px`,
-															lineHeight: 1.8,
-															textAlign: "start",
-														}}
-													>
-														{arabicText}
-														&nbsp;
-														<span
-															className="hadith-inline-number"
-															style={{
-																fontSize: `14px`,
-															}}
-														>
-															{hadithNum}
-														</span>
-													</div>
-												)}
-											</div>
-										</div>
-									) : (
-										<>
-											{/* Arabic text */}
-											{arabicText && (
-												<div
-													className="hadith-arabic-text mb-4"
-													style={{
-														fontSize: `${arabicFontSize}px`,
-														lineHeight: 1.8,
-														textAlign: "start",
-													}}
-												>
-													{arabicText}
-													&nbsp;
-													<span
-														className="hadith-inline-number"
-														style={{
-															fontSize: `14px`,
-														}}
-													>
-														{hadithNum}
-													</span>
-												</div>
-											)}
-
-											{/* Translation */}
-											{showTranslation &&
-											(translations[`${hadith.id}_body`] ||
-												translation ||
-												translating[hadith.id]) ? (
-												<div
-													className="hadith-translation fw-medium mb-2"
-													style={{
-														fontSize: `${translationFontSize}px`,
-														textAlign: "start",
-													}}
-												>
-													{translating[hadith.id] ? (
-														<span className="placeholder-glow d-block">
-															<span className="placeholder col-12 mb-1"></span>
-															<span className="placeholder col-10 mb-1"></span>
-															<span className="placeholder col-8"></span>
-														</span>
-													) : (
-														translations[`${hadith.id}_body`] || translation
-													)}
-												</div>
-											) : null}
-										</>
-									)}
-								</div>
-							</div>
-						);
-					})
-				)}
-
-				{/* Infinite scroll sentinel */}
-				<div ref={bottomRef} />
-
-				{/* Load-more spinner */}
-				{loadingMore && (
-					<div className="text-center py-4">
-						<div
-							className="spinner-border spinner-border-sm text-warning"
-							role="status"
-						>
-							<span className="visually-hidden">Loading more…</span>
-						</div>
-						<p className="text-muted mt-1 small">Retrieving more hadiths…</p>
-					</div>
-				)}
-
-				{/* All loaded indicator */}
-				{!nextCursor && hadiths.length > 0 && (
-					<p className="text-center text-muted small mt-3">
-						<i className="bi bi-check-circle me-1 text-success"></i>
-						All {hadithCount} hadiths loaded.
+				{hadiths.length === 0 && (
+					<p className="text-center text-muted py-5">
+						This book has no hadiths yet.
 					</p>
 				)}
+
+				{hadiths.map((hadith, index) => {
+					const isChapterStart =
+						hadith.chapterId && hadith.chapterId !== hadiths[index - 1]?.chapterId;
+					const chapter = chapterById.get(hadith.chapterId);
+					const number = chapter?.number || hadith.chapterNumber;
+
+					return (
+						<div key={hadith.id} id={`hadith-${hadith.id}`} className="hadith-entry">
+							{isChapterStart && (
+								<div className="chapter-heading">
+									{number && (
+										<div className="chapter-heading-number">Chapter {number}</div>
+									)}
+									{chapter && <h2>{chapter.name}</h2>}
+									{chapter &&
+										chapter.originalName !== chapter.name &&
+										hasArabic(chapter.originalName) && (
+											<div className="font-quranic fs-4 text-end" dir="rtl">
+												{chapter.originalName}
+											</div>
+										)}
+								</div>
+							)}
+							<HadithCard
+								hadith={hadith}
+								lang={lang}
+								showTranslation={showTranslation}
+								isSideBySide={isSideBySide}
+								arabicSize={arabicSize}
+								translationSize={translationSize}
+								isHighlighted={target?.isHighlighted && target.id === hadith.id}
+							/>
+						</div>
+					);
+				})}
+
+				<div ref={endRef} />
+
+				{error && (
+					<div className="text-center py-4">
+						<p className="text-muted small mb-2" role="alert">
+							The next hadiths failed to load.
+						</p>
+						<button
+							type="button"
+							className="btn btn-desert-outline btn-sm"
+							onClick={loadMore}
+						>
+							Try again
+						</button>
+					</div>
+				)}
+				{!hasMore && hadiths.length > 0 && (
+					<p className="text-center text-muted small mt-4 mb-0">End of {book.name}</p>
+				)}
 			</main>
+
+			{/* Over the page: a jump can load while the reader is at the top */}
+			{(loadingMore || jumpError) && (
+				<div className="reader-status" role="status">
+					{jumpError ? (
+						<button type="button" onClick={() => setJumpError(false)}>
+							Failed to load that part. <i className="bi bi-x-lg ms-1"></i>
+						</button>
+					) : (
+						<>
+							<span className="spinner-border spinner-border-sm me-2"></span>
+							Loading hadiths...
+						</>
+					)}
+				</div>
+			)}
 		</div>
 	);
 }

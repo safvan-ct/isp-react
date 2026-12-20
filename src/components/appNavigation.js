@@ -40,7 +40,6 @@ export const getScreen = (pathname) => {
 			return { title: "Quran", backTo: first ? "/quran" : null };
 		case "hadith":
 			if (first === "collection") return { title: "Hadees", backTo: "/hadith" };
-			if (second) return { title: "Hadees", backTo: `/hadith/${first}` };
 			return { title: "Hadees", backTo: first ? getBookParent(first) : null };
 		case "courses":
 			return { title: "Courses", backTo: first ? "/courses" : null };

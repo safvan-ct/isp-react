@@ -78,8 +78,7 @@ route → page → hook → service → apiClient → API
 | `/quran/:surahSlug` | `SurahPage` | API, audio from `the-quran-project.github.io` |
 | `/hadith` | `HadithCollectionsPage` | API |
 | `/hadith/collection/:type/:collectionSlug` | `HadithBooksPage`: the books of one collection | API; the same slug can exist in two types |
-| `/hadith/:bookId` | `HadithChaptersPage` | API; `bookId` is the **slug** of the book |
-| `/hadith/:bookSlug/:chapterSlug` | `HadithDetailPage` | API |
+| `/hadith/:bookSlug`, `/hadith/:bookSlug/:chapterSlug` | `HadithDetailPage`: all hadiths of a book; with a chapter it opens there | API |
 | `/courses` | `CoursesPage` | API |
 | `/courses/:trackId` | `TrackPage` | `mockData.js`: `tajweed`, `tafsir`, `arabic`, `hadith-seerah` |
 | `/course/:courseId` | `CourseDetailsPage` | API; `courseId` is the **slug** of the course |
@@ -99,10 +98,9 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getVerses(chapterSlug, cursor)` | `/quran/chapters/{slug}/verses` |
 | `getHadithCollections(type)` | `/hadith/collections`, all pages; leaves out collections without books |
 | `getHadithBooks(type, collectionSlug)` | `/hadith/books?type=…&collection=…`, all pages |
-| `getHadithChapters(bookSlug, cursor)`, `searchHadithChapters(bookSlug, name)` | `/hadith/books/{slug}/chapters` |
 | `getHadithChaptersMinimal(bookSlug)` | `/hadith/books/{slug}/chapters?all=1&minimal=1` |
-| `getHadiths(bookSlug, chapterSlug, cursor)` | `/hadith/books/{slug}/chapters/{slug}/hadiths` |
-| `getHadithByNumber(bookSlug, number)` | `/hadith/books/{slug}/hadiths/{number}` |
+| `getBookHadiths(bookSlug, cursor, perPage)` | `/hadith/books/{slug}/hadiths` |
+| `findHadithId(bookSlug, number)` | `/hadith/books/{slug}/hadiths/{number}` |
 | `getCourses({cursor, translation, search, type})` | `/courses` |
 | `getCourseDetails(slug)` | `/courses/{slug}` |
 | `getLessonDetails(slug)` | `/lessons/{slug}` |
@@ -113,6 +111,8 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404.
 - With `minimal=1` the name is in `title` and `translation` instead of `translations`.
 - The slug of a hadith book is `{type}-{collection}-{number}`, such as `sunnah-bukhari-1`. `getScreen()` reads the collection from it for the back arrow.
+- The order on the site is collection → book → hadiths. Chapters are only headings inside the list of a book, because most hold one or two hadiths and many books have none. `useBookHadiths().loadUntil(test)` loads on until a hadith is there, for jumps to a chapter or number.
+- `hadithApi.js` turns answers into simple objects (`number`, `chapterId`, `translation`), as `quranApi.js` does. Add a new field there.
 - `hadith_number` and `chapter_number` are **text** (`8 a`, `5B`), can repeat in a book, and `hadith_number` can be null. Use `id` as React key and `slug` in links. Never do arithmetic with them.
 - `status` of a hadith is its grading, such as "Sahih".
 - A "module" of a course is a chapter, with `lessons` in it.
@@ -124,7 +124,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
 - Buttons and headings are English only. There is no translation file.
-- The language buttons on `CoursesPage`, `HadithChaptersPage` and `HadithDetailPage` are something else: they send the loaded texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API.
+- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API. The hadith page uses `services/translateText.js` and translates a hadith only when it comes near the screen.
 
 ## 8. Styles
 
@@ -139,7 +139,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
   - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
   - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
-  - The surah page (`.surah-reader`) puts its reader bar over the app bar, right of the back arrow (layer 1061), shows a small heading in place of the banner, and its verses as a list without cards. The hadith page keeps its bar below the app bar.
+  - The surah page (`.surah-reader`) and the page of a hadith book (`.hadith-reader`) share `.reader-page`: the reader bar lies over the app bar, right of the back arrow (layer 1061). Both show a small heading in place of the banner, and their text as a list without cards.
   - The Quran, Hadees and Courses lists have their search (`ListSearch`) over the app bar, right of the title (layer 1061), and their filters in a sticky bar, `app-list-bar`. Their banner and its search field show on desktop only, with the same state.
 - Every page must work on a phone.
 
@@ -163,7 +163,7 @@ Do not build on these as if they worked, and do not describe them as finished.
 | AI tutor (`LearningPage`) | Fixed answers after a short wait. No AI, no request |
 | Quiz (`LearningPage`) | Made from the key notes. The first option is always the right one |
 | Lesson audio (`LearningPage`) | A short beep and a message |
-| Bookmarks (Quran, Hadith) | Lost when the page is left |
+| Bookmarks (Quran) | Lost when the page is left |
 | Tafsir (`SurahPage`) | The API has none: a "coming soon" text under the heading "Tafsir Ibn Kathir". The button is switched off in the code |
 | Donations (navbar, `CourseDetailsPage`) | No payment and no `/donate` page. "1,280+ Persons Funded" and "0% Admin Fee" are fixed text |
 | Track pages | Fixed text from `mockData.js` |
@@ -205,11 +205,6 @@ Do not build on these as if they worked, and do not describe them as finished.
 
 Do not fix these silently: ask the owner first.
 
-**Hadith pages still expect the old API**
-- The header of `HadithChaptersPage` uses `status`, `group`, `writer` and `life_span` of a book, which the API no longer sends, so it shows no writer.
-- A book without chapters (all books of the types `hadith` and `other`, and some of `sunnah`) opens an empty page: no screen uses `/hadith/books/{slug}/hadiths`, which lists its hadiths.
-- The number search accepts digits only, so `8 a` is treated as a chapter name.
-
 **Links and data**
 - `/donate` (navbar, "More" sheet, course page) and `/courses/view/…` (track page) have no route and lead to the home page.
 - `LearningPage` opens a lesson by its slug alone. Slugs are unique only inside a chapter, so a repeated one can show the lesson of another course.
@@ -217,5 +212,5 @@ Do not fix these silently: ask the owner first.
 
 **Code**
 - `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML from the CMS, without cleaning. The tutor chat does the same with what the visitor types. Never use it for other input.
-- Repeated code: Google translation (three pages), choosing a translation, loading more on scroll, the language listener.
+- Repeated code: Google translation (`CoursesPage` and hadith), choosing a translation, loading more on scroll, the language listener.
 - Unused: `fetchMockData` in `apiClient.js`, `coursesCatalog` and `courseModules` in `mockData.js`. `README.md` is the text of the Vite template.

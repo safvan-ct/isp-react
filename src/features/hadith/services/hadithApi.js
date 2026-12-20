@@ -21,6 +21,36 @@ const pickTranslation = (translations = []) =>
   translations.find((t) => t.lang === 'en') ||
   translations[0];
 
+const toBook = (item) => ({
+  id: item.id,
+  slug: item.slug,
+  number: item.number || '',
+  name: pickTranslation(item.translations)?.name || item.name,
+  originalName: item.name,
+  collection: item.collection || null,
+  chapterCount: item.chapter_count || 0,
+  hadithCount: item.hadith_count || 0,
+  hadithStart: item.hadith_start,
+  hadithEnd: item.hadith_end,
+});
+
+const toHadith = (item) => {
+  const translation = pickTranslation(item.translations);
+  return {
+    id: item.id,
+    chapterId: item.hadith_chapter_id,
+    chapterNumber: item.chapter_number,
+    number: item.hadith_number || '',
+    volume: item.volume,
+    grade: translation?.status || item.status || '',
+    heading: item.heading || '',
+    text: item.text || '',
+    narrator: translation?.narrator || '',
+    translatedHeading: translation?.heading || '',
+    translation: translation?.text || '',
+  };
+};
+
 /**
  * Collections that have books here, such as Sahih al-Bukhari.
  * The same slug can exist in two types (sources), so a collection is known by type and slug.
@@ -54,100 +84,64 @@ export const getHadithCollections = async (type = null) => {
 export const getHadithBooks = async (type, collectionSlug) => {
   try {
     const items = await getAllPages('/hadith/books', { type, collection: collectionSlug });
-    return items.map((item) => ({
-      id: item.id,
-      slug: item.slug,
-      number: item.number || '',
-      name: pickTranslation(item.translations)?.name || item.name,
-      originalName: item.name,
-      chapterCount: item.chapter_count || 0,
-      hadithCount: item.hadith_count || 0,
-    }));
+    return items.map(toBook);
   } catch (error) {
     console.error('Error fetching Hadith books:', error);
     throw error;
   }
 };
 
-export const getHadithChapters = async (bookSlug, cursor = null) => {
+/** Hadiths of a whole book in the order of the source, with or without chapters. */
+export const getBookHadiths = async (bookSlug, cursor = null, perPage = 20) => {
   try {
-    const params = cursor ? { cursor } : {};
-    const response = await apiClient.get(`/hadith/books/${bookSlug}/chapters`, { params });
+    const response = await apiClient.get(`/hadith/books/${bookSlug}/hadiths`, {
+      params: { per_page: perPage, ...(cursor && { cursor }) },
+    });
+    const { book, verses } = response.data;
     return {
-      book: response.data.book,
-      chapters: response.data.chapters?.data || [],
-      nextCursor: response.data.chapters?.meta?.next_cursor || null
+      book: toBook(book),
+      hadiths: verses.data.map(toHadith),
+      nextCursor: verses.meta?.next_cursor || null,
     };
   } catch (error) {
-    console.error(`Error fetching chapters for book ${bookSlug}:`, error);
+    console.error(`Error fetching hadiths of book ${bookSlug}:`, error);
     throw error;
   }
 };
 
-export const getHadiths = async (bookSlug, chapterSlug, cursor = null) => {
+/**
+ * The id of the first hadith with this number in the book, or null. A number is text, such as "8 a".
+ * Some books have no plain "8", only "8 a", "8 b", ...: then 8 gives "8 a".
+ */
+export const findHadithId = async (bookSlug, number) => {
   try {
-    const params = cursor ? { cursor } : {};
-    const response = await apiClient.get(`/hadith/books/${bookSlug}/chapters/${chapterSlug}/hadiths`, { params });
-    const resData = response.data;
-    const verses = resData.verses?.data ?? resData.data ?? resData ?? [];
-    const nextCursor = resData.verses?.meta?.next_cursor ?? null;
-    return {
-      hadiths: Array.isArray(verses) ? verses : [],
-      nextCursor,
-      book: resData.book ?? null,
-      chapter: resData.chapter ?? null,
-    };
+    const response = await apiClient.get(
+      `/hadith/books/${bookSlug}/hadiths/${encodeURIComponent(number)}`
+    );
+    return response.data.verses?.data?.[0]?.id ?? null;
   } catch (error) {
-    console.error(`Error fetching hadiths for ${bookSlug} chapter ${chapterSlug}:`, error);
+    if (error.response?.status === 404) {
+      return /^\d+$/.test(number) ? findHadithId(bookSlug, `${number} a`) : null;
+    }
+    console.error(`Error fetching hadith #${number} for ${bookSlug}:`, error);
     throw error;
   }
 };
 
-export const searchHadithChapters = async (bookSlug, chapterName) => {
-  try {
-    const params = { chapter_name: chapterName };
-    const response = await apiClient.get(`/hadith/books/${bookSlug}/chapters`, { params });
-    const chapters = response.data.chapters?.data || response.data.chapters || response.data.data || [];
-    return {
-      book: response.data.book,
-      chapters: Array.isArray(chapters) ? chapters : [],
-      nextCursor: response.data.chapters?.meta?.next_cursor || null
-    };
-  } catch (error) {
-    console.error(`Error searching chapters for book ${bookSlug}:`, error);
-    throw error;
-  }
-};
-
-export const getHadithByNumber = async (bookSlug, hadithNumber) => {
-  try {
-    const response = await apiClient.get(`/hadith/books/${bookSlug}/hadiths/${hadithNumber}`);
-    const resData = response.data;
-    const versesList = resData.verses?.data ?? resData.verses ?? resData.data;
-    const hadithObj = Array.isArray(versesList)
-      ? versesList[0]
-      : (resData.hadith || (resData.id || resData.text ? resData : null));
-    return {
-      hadith: hadithObj || null,
-      book: resData.book || hadithObj?.book || null,
-      chapter: resData.chapter || hadithObj?.chapter || null,
-    };
-  } catch (error) {
-    console.error(`Error fetching hadith #${hadithNumber} for ${bookSlug}:`, error);
-    throw error;
-  }
-};
-
+/** All chapters of a book in short form. Empty for a book without chapters. */
 export const getHadithChaptersMinimal = async (bookSlug) => {
   try {
     const params = { all: 1, minimal: 1 };
     const response = await apiClient.get(`/hadith/books/${bookSlug}/chapters`, { params });
-    const resData = response.data;
-    const chaptersList = resData.chapters?.data || resData.chapters || resData.data || [];
-    return {
-      book: resData.book || null,
-      chapters: Array.isArray(chaptersList) ? chaptersList : [],
-    };
+    const chapters = response.data.chapters?.data || response.data.chapters || [];
+    return chapters.map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      number: item.chapter_number || '',
+      name: item.translation || item.title || item.name,
+      originalName: item.name,
+      hadithCount: item.hadith_count || 0,
+    }));
   } catch (error) {
     console.error(`Error fetching minimal chapters for book ${bookSlug}:`, error);
     throw error;

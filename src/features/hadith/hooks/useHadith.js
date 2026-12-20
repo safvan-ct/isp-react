@@ -1,16 +1,10 @@
-import { useState, useEffect } from 'react';
-import { getHadithCollections, getHadithBooks, getHadithChapters, getHadiths, getHadithByNumber, getHadithChaptersMinimal } from '../services/hadithApi';
-import { getSiteLanguage } from '../../../services/siteLanguage';
-
-function useSiteLang() {
-  const [lang, setLang] = useState(getSiteLanguage());
-  useEffect(() => {
-    const handleLangChange = () => setLang(getSiteLanguage());
-    window.addEventListener('siteLanguageChange', handleLangChange);
-    return () => window.removeEventListener('siteLanguageChange', handleLangChange);
-  }, []);
-  return lang;
-}
+import { useState, useEffect, useRef } from 'react';
+import {
+  getHadithCollections,
+  getHadithBooks,
+  getBookHadiths,
+  getHadithChaptersMinimal,
+} from '../services/hadithApi';
 
 export function useHadithCollections() {
   const [collections, setCollections] = useState([]);
@@ -55,167 +49,120 @@ export function useHadithCollectionBooks(type, collectionSlug) {
   return { ...result, loading: result.key !== key };
 }
 
+/** The chapters of a book. Empty while loading, on an error, and for a book without chapters. */
 export function useHadithChapters(bookSlug) {
-  const siteLang = useSiteLang();
-  const [chapters, setChapters] = useState([]);
-  const [book, setBook] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [nextCursor, setNextCursor] = useState(null);
-  const [error, setError] = useState(null);
-
-  const fetchChapters = async (cursor = null) => {
-    try {
-      if (cursor) {
-        setLoadingMore(true);
-      } else {
-        setLoading(true);
-      }
-      const response = await getHadithChapters(bookSlug, cursor);
-      
-      if (response.book) {
-        setBook(response.book);
-      }
-      setChapters((prev) => {
-        if (!cursor) return response.chapters || [];
-        const existingIds = new Set(prev.map((c) => c.id));
-        const newChapters = (response.chapters || []).filter((c) => !existingIds.has(c.id));
-        return [...prev, ...newChapters];
-      });
-      setNextCursor(response.nextCursor || null);
-      setError(null);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  };
+  const [result, setResult] = useState({ slug: null, chapters: [] });
 
   useEffect(() => {
-    if (!bookSlug) return;
-    setChapters([]);
-    setBook(null);
-    setNextCursor(null);
-    fetchChapters(null);
-  }, [bookSlug, siteLang]);
-
-  const loadMore = () => {
-    if (nextCursor && !loading && !loadingMore) {
-      fetchChapters(nextCursor);
-    }
-  };
-
-  return { book, chapters, loading, loadingMore, nextCursor, loadMore, error };
-}
-
-export function useHadithList(bookSlug, chapterSlug) {
-  const siteLang = useSiteLang();
-  const [hadiths, setHadiths] = useState([]);
-  const [book, setBook] = useState(null);
-  const [chapter, setChapter] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [nextCursor, setNextCursor] = useState(null);
-  const [error, setError] = useState(null);
-
-  const fetchHadiths = async (cursor = null) => {
-    try {
-      if (cursor) {
-        setLoadingMore(true);
-      } else {
-        setLoading(true);
-      }
-      const result = await getHadiths(bookSlug, chapterSlug, cursor);
-      setHadiths((prev) => {
-        const existingIds = new Set(prev.map((h) => h.id));
-        const newItems = (result.hadiths || []).filter((h) => !existingIds.has(h.id));
-        return cursor ? [...prev, ...newItems] : result.hadiths || [];
-      });
-      setNextCursor(result.nextCursor || null);
-      if (result.book) setBook(result.book);
-      if (result.chapter) setChapter(result.chapter);
-      setError(null);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!bookSlug || !chapterSlug) return;
-    setHadiths([]);
-    setBook(null);
-    setChapter(null);
-    setNextCursor(null);
-    fetchHadiths(null);
-  }, [bookSlug, chapterSlug, siteLang]);
-
-  const loadMore = () => {
-    if (nextCursor && !loading && !loadingMore) {
-      fetchHadiths(nextCursor);
-    }
-  };
-
-  return { hadiths, book, chapter, loading, loadingMore, nextCursor, loadMore, error };
-}
-
-export function useHadithSingle(bookSlug, hadithNumber) {
-  const siteLang = useSiteLang();
-  const [hadith, setHadith] = useState(null);
-  const [book, setBook] = useState(null);
-  const [chapter, setChapter] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    if (!bookSlug || !hadithNumber) return;
-    const fetchSingle = async () => {
-      try {
-        setLoading(true);
-        const result = await getHadithByNumber(bookSlug, hadithNumber);
-        setHadith(result.hadith);
-        if (result.book) setBook(result.book);
-        if (result.chapter) setChapter(result.chapter);
-        setError(null);
-      } catch (err) {
-        setError(err);
-      } finally {
-        setLoading(false);
-      }
+    let ignore = false;
+    getHadithChaptersMinimal(bookSlug)
+      .then((chapters) => !ignore && setResult({ slug: bookSlug, chapters }))
+      .catch(() => {}); // logged by the service; the hadiths are readable without it
+    return () => {
+      ignore = true;
     };
-    fetchSingle();
-  }, [bookSlug, hadithNumber, siteLang]);
+  }, [bookSlug]);
 
-  return { hadith, book, chapter, loading, error };
+  return result.slug === bookSlug ? result.chapters : [];
 }
 
-export function useHadithChaptersMinimal(bookSlug) {
-  const siteLang = useSiteLang();
-  const [chapters, setChapters] = useState([]);
-  const [book, setBook] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+/**
+ * Load the next page into the session, or join the load that is already running.
+ * A session holds what is loaded of one book; it lives outside React state, so that
+ * loadUntil() can load many pages and show them in one go.
+ */
+const loadPage = (session, perPage) => {
+  session.pending ??= getBookHadiths(session.slug, session.cursor, perPage)
+    .then((page) => {
+      const ids = new Set(session.hadiths.map((h) => h.id));
+      session.hadiths = [...session.hadiths, ...page.hadiths.filter((h) => !ids.has(h.id))];
+      session.book = page.book;
+      session.cursor = page.nextCursor;
+      session.isComplete = !page.nextCursor;
+    })
+    .finally(() => {
+      session.pending = null;
+    });
+  return session.pending;
+};
+
+const toResult = (session, error = null) => ({
+  slug: session.slug,
+  hadiths: session.hadiths,
+  book: session.book,
+  hasMore: !session.isComplete,
+  error,
+});
+
+/**
+ * The hadiths of a whole book, loaded in pages.
+ * `loadUntil(test)` loads on until a hadith passes the test, and returns it (null: not in this book).
+ */
+export function useBookHadiths(bookSlug) {
+  const [result, setResult] = useState({ slug: null, hadiths: [], book: null, hasMore: false, error: null });
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sessionRef = useRef(null);
 
   useEffect(() => {
-    if (!bookSlug) return;
-    const fetchMinimal = async () => {
-      try {
-        setLoading(true);
-        const res = await getHadithChaptersMinimal(bookSlug);
-        setChapters(res.chapters);
-        if (res.book) setBook(res.book);
-        setError(null);
-      } catch (err) {
-        setError(err);
-      } finally {
-        setLoading(false);
-      }
+    const session = {
+      slug: bookSlug,
+      hadiths: [],
+      book: null,
+      cursor: null,
+      isComplete: false,
+      pending: null,
+      closed: false,
     };
-    fetchMinimal();
-  }, [bookSlug, siteLang]);
+    sessionRef.current = session;
+    const show = (error) => {
+      if (!session.closed) setResult(toResult(session, error));
+    };
+    loadPage(session).then(() => show(), show);
+    return () => {
+      session.closed = true;
+    };
+  }, [bookSlug]);
 
-  return { book, chapters, loading, error };
+  /** Load pages until `isDone()`, or to the end of the book, and then show them all at once. */
+  const load = async (session, isDone, perPage) => {
+    let error = null;
+    setLoadingMore(true);
+    try {
+      do {
+        await loadPage(session, perPage);
+      } while (!isDone() && !session.isComplete && !session.closed);
+    } catch (err) {
+      error = err;
+    }
+    setLoadingMore(false);
+    if (!session.closed) setResult(toResult(session, error));
+    if (error) throw error;
+  };
+
+  const loadUntil = async (test) => {
+    const session = sessionRef.current;
+    if (!session.isComplete && !session.hadiths.some(test)) {
+      await load(session, () => session.hadiths.some(test), 100);
+    }
+    return (!session.closed && session.hadiths.find(test)) || null;
+  };
+
+  /** One more page. A failure is in `error`, with the loaded hadiths still there. */
+  const loadMore = () => {
+    const session = sessionRef.current;
+    if (session.pending || session.isComplete) return;
+    load(session, () => true, 20).catch(() => {});
+  };
+
+  const isCurrent = result.slug === bookSlug;
+  return {
+    hadiths: isCurrent ? result.hadiths : [],
+    book: isCurrent ? result.book : null,
+    hasMore: isCurrent && result.hasMore,
+    error: isCurrent ? result.error : null,
+    loading: !isCurrent,
+    loadingMore,
+    loadUntil,
+    loadMore,
+  };
 }

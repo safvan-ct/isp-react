@@ -402,7 +402,7 @@ export default function SurahPage() {
 
 	return (
 		<div
-			className="surah-reader"
+			className="surah-reader reader-page"
 			style={{
 				backgroundColor: "var(--desert-sand)",
 				minHeight: "80vh",
