@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { translateText } from "../services/translateText";
+import { translateText } from "../../../services/translateText";
 
 /** True from the moment the element comes near the screen. Watches only while `active`. */
 const useNearScreen = (ref, active) => {

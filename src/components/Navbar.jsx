@@ -153,8 +153,8 @@ export default function Navbar() {
 								style={{ width: "22px", height: "22px" }}
 							>
 								<i
-									className="bi bi-heart-fill text-white animate-pulse-heart"
-									style={{ fontSize: "0.75rem" }}
+									className="bi bi-heart-fill animate-pulse-heart"
+									style={{ fontSize: "0.75rem", color: "var(--desert-terracotta)" }}
 								></i>
 							</span>
 							<span>Sadaqah & Donate</span>

@@ -39,7 +39,7 @@ src/components/                    Layout, Navbar, BottomNav, ListSearch, Footer
 src/components/appNavigation.js    main links, and title and back link of each screen
 src/features/{quran,hadith,courses}/
     pages/                         one file per screen
-    components/                    parts shared by the pages of one area (Hadith only)
+    components/                    parts shared by the pages of one area (Hadith and Courses)
     hooks/                         loading state and paging (Quran and Hadith only)
     services/                      API calls: the only place that uses apiClient
 src/hooks/useScrollToTop.js        scrolls up when the page changes
@@ -47,6 +47,7 @@ src/hooks/useSavedNumber.js        a number remembered in the browser (text size
 src/hooks/useAudioPlayer.js        what that player is doing
 src/services/apiClient.js          the axios instance
 src/services/siteLanguage.js       the language of the visitor
+src/services/translateText.js      machine translation in the browser (section 7)
 src/services/siteUpdate.js         finds a newer build online; useSiteUpdate.js loads it at the start or at a page change
 src/services/audioPlayer.js        the one player of recitations; it goes on when the page changes
 src/services/mockData.js           fixed texts for the track pages
@@ -130,7 +131,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
 - Buttons and headings are English only. There is no translation file.
-- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen. That page starts in the language of the site, and a text that the API already has in that language is not sent to Google.
+- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API, and `translateText.js` does it for both. Both pages start in the language of the site, and a text that the API already has in that language is not sent to Google. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen; `CoursesPage` translates title and description of all loaded courses, because its search looks in them.
 
 ## 8. Styles
 
@@ -218,5 +219,5 @@ Do not fix these silently: ask the owner first.
 
 **Code**
 - `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML from the CMS, without cleaning. The tutor chat does the same with what the visitor types. Never use it for other input.
-- Repeated code: Google translation (`CoursesPage` and hadith), choosing a translation, loading more on scroll, the language listener.
+- Repeated code: choosing a translation, loading more on scroll, the language listener.
 - Unused: `fetchMockData` in `apiClient.js`, `coursesCatalog` and `courseModules` in `mockData.js`. `README.md` is the text of the Vite template.
