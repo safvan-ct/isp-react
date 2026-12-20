@@ -128,22 +128,32 @@ export const findHadithId = async (bookSlug, number) => {
   }
 };
 
-/** All chapters of a book in short form. Empty for a book without chapters. */
-export const getHadithChaptersMinimal = async (bookSlug) => {
+/**
+ * All chapters of a book, with the Arabic texts beside the translation.
+ * Empty for a book without chapters. A text that the chapter does not have is ''.
+ */
+export const getHadithChapters = async (bookSlug) => {
   try {
-    const params = { all: 1, minimal: 1 };
+    const params = { all: 1, translation: null };
     const response = await apiClient.get(`/hadith/books/${bookSlug}/chapters`, { params });
     const chapters = response.data.chapters?.data || response.data.chapters || [];
-    return chapters.map((item) => ({
-      id: item.id,
-      slug: item.slug,
-      number: item.chapter_number || '',
-      name: item.translation || item.title || item.name,
-      originalName: item.name,
-      hadithCount: item.hadith_count || 0,
-    }));
+    return chapters.map((item) => {
+      const translations = item.translations || [];
+      const arabic = translations.find((t) => t.lang === 'ar');
+      const translation = pickTranslation(translations.filter((t) => t.lang !== 'ar'));
+      return {
+        id: item.id,
+        slug: item.slug,
+        number: item.chapter_number || '',
+        name: translation?.name || (arabic?.name ? '' : item.name),
+        intro: translation?.description || '',
+        arabicName: arabic?.name || '',
+        arabicIntro: arabic?.description || '',
+        hadithCount: item.hadith_count || 0,
+      };
+    });
   } catch (error) {
-    console.error(`Error fetching minimal chapters for book ${bookSlug}:`, error);
+    console.error(`Error fetching chapters for book ${bookSlug}:`, error);
     throw error;
   }
 };

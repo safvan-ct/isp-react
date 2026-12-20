@@ -1,22 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { translateText } from "../services/translateText";
-
-/** True from the moment the element comes near the screen. Watches only while `active`. */
-const useNearScreen = (ref, active) => {
-	const [isNear, setIsNear] = useState(false);
-
-	useEffect(() => {
-		if (!active || isNear) return;
-		const observer = new IntersectionObserver(
-			([entry]) => entry.isIntersecting && setIsNear(true),
-			{ rootMargin: "600px 0px" },
-		);
-		observer.observe(ref.current);
-		return () => observer.disconnect();
-	}, [ref, active, isNear]);
-
-	return isNear;
-};
+import { useRef, useState } from "react";
+import useMachineTranslation from "../hooks/useMachineTranslation";
 
 /** One hadith, with its own heading when the source gives it one. */
 export default function HadithCard({
@@ -30,30 +13,17 @@ export default function HadithCard({
 }) {
 	const rootRef = useRef(null);
 	const [isCopied, setIsCopied] = useState(false);
-	const [machine, setMachine] = useState({ lang: "en", heading: "", text: "" });
-
-	// A book can have hundreds of hadiths: translate only those that are being read
-	const wantsMachine = lang !== "en" && showTranslation;
-	const isNear = useNearScreen(rootRef, wantsMachine);
-	const isTranslating = wantsMachine && isNear && machine.lang !== lang;
-
-	useEffect(() => {
-		if (!isTranslating) return;
-		let ignore = false;
-		Promise.all([
-			translateText(hadith.translatedHeading, lang),
-			translateText(hadith.translation, lang),
-		]).then(([heading, text]) => {
-			if (!ignore) setMachine({ lang, heading, text });
-		});
-		return () => {
-			ignore = true;
-		};
-	}, [isTranslating, lang, hadith]);
-
-	const hasMachine = lang !== "en" && machine.lang === lang;
-	const heading = hasMachine ? machine.heading : hadith.translatedHeading;
-	const translation = hasMachine ? machine.text : hadith.translation;
+	const {
+		heading,
+		text: translation,
+		isTranslating,
+	} = useMachineTranslation(
+		rootRef,
+		hadith.translatedHeading,
+		hadith.translation,
+		lang,
+		showTranslation,
+	);
 	const hasTranslation = showTranslation && Boolean(translation);
 	const isSplit = isSideBySide && hasTranslation;
 
@@ -71,12 +41,22 @@ export default function HadithCard({
 			{(hadith.heading || (showTranslation && heading)) && (
 				<div className="bab-header-card shadow-sm">
 					{hadith.heading && (
-						<div className="font-quranic fs-4 fw-bold text-end" dir="rtl">
+						<div
+							className="font-quranic fw-bold text-end"
+							dir="rtl"
+							lang="ar"
+							style={{ fontSize: `${arabicSize * 1.1}px` }}
+						>
 							{hadith.heading}
 						</div>
 					)}
 					{showTranslation && heading && (
-						<h3 className="h5 fw-bold mb-0 mt-1">{heading}</h3>
+						<h3
+							className="fw-bold mb-0 mt-1"
+							style={{ fontSize: `${translationSize * 1.2}px` }}
+						>
+							{heading}
+						</h3>
 					)}
 				</div>
 			)}

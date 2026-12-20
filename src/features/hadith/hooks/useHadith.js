@@ -3,7 +3,7 @@ import {
   getHadithCollections,
   getHadithBooks,
   getBookHadiths,
-  getHadithChaptersMinimal,
+  getHadithChapters,
 } from '../services/hadithApi';
 
 export function useHadithCollections() {
@@ -55,7 +55,7 @@ export function useHadithChapters(bookSlug) {
 
   useEffect(() => {
     let ignore = false;
-    getHadithChaptersMinimal(bookSlug)
+    getHadithChapters(bookSlug)
       .then((chapters) => !ignore && setResult({ slug: bookSlug, chapters }))
       .catch(() => {}); // logged by the service; the hadiths are readable without it
     return () => {

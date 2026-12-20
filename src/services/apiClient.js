@@ -9,10 +9,11 @@ const apiClient = axios.create({
 	},
 });
 
-// Automatic Interceptor: Inject translation param (default 'en') into all API requests
+// Automatic Interceptor: Inject translation param (default 'en') into all API requests.
+// `translation: null` asks for all languages: axios leaves a null param out.
 apiClient.interceptors.request.use((config) => {
 	config.params = config.params || {};
-	if (!config.params.translation) {
+	if (config.params.translation !== null && !config.params.translation) {
 		config.params.translation = getSiteLanguage() || "en";
 	}
 	return config;

@@ -27,7 +27,7 @@ export default function ChapterSheet({
 		(chapter) =>
 			chapter.hadithCount > 0 &&
 			(chapter.number.toLowerCase() === needle ||
-				`${chapter.name} ${chapter.originalName}`.toLowerCase().includes(needle)),
+				`${chapter.name} ${chapter.arabicName}`.toLowerCase().includes(needle)),
 	);
 
 	const goToNumber = async (e) => {
@@ -94,7 +94,13 @@ export default function ChapterSheet({
 					onClick={() => onSelectChapter(chapter)}
 				>
 					<span className="chapter-sheet-number">{chapter.number}</span>
-					<span>{chapter.name}</span>
+					{chapter.name ? (
+						<span>{chapter.name}</span>
+					) : (
+						<span className="font-quranic" dir="rtl" lang="ar">
+							{chapter.arabicName}
+						</span>
+					)}
 				</button>
 			))}
 			{shown.length === 0 && !isNumber && search && (

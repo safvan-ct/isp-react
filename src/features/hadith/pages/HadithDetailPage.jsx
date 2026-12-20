@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import useSavedNumber from "../../../hooks/useSavedNumber";
+import ChapterHeading from "../components/ChapterHeading";
 import ChapterSheet from "../components/ChapterSheet";
 import HadithCard from "../components/HadithCard";
 import HadithSettings from "../components/HadithSettings";
 import { useBookHadiths, useHadithChapters } from "../hooks/useHadith";
-
-const hasArabic = (text) => /[\u0600-\u06FF]/.test(text);
 
 /** Transparent layer behind an open dropdown or sheet: a tap closes it. */
 function TapOutside({ onClose }) {
@@ -42,8 +41,8 @@ export default function HadithDetailPage() {
 	const [jumpError, setJumpError] = useState(false);
 
 	// Reader options
-	const [arabicSize, setArabicSize] = useSavedNumber("hadith_arabic_size", 22, 20, 48);
-	const [translationSize, setTranslationSize] = useSavedNumber("hadith_translation_size", 15, 12, 24);
+	const [arabicSize, setArabicSize] = useSavedNumber("hadith_arabic_size", 20, 20, 48);
+	const [translationSize, setTranslationSize] = useSavedNumber("hadith_translation_size", 14, 12, 24);
 	const [showTranslation, setShowTranslation] = useState(true);
 	const [isSideBySide, setIsSideBySide] = useState(false);
 	const [lang, setLang] = useState("en");
@@ -256,24 +255,18 @@ export default function HadithDetailPage() {
 					const isChapterStart =
 						hadith.chapterId && hadith.chapterId !== hadiths[index - 1]?.chapterId;
 					const chapter = chapterById.get(hadith.chapterId);
-					const number = chapter?.number || hadith.chapterNumber;
 
 					return (
 						<div key={hadith.id} id={`hadith-${hadith.id}`} className="hadith-entry">
 							{isChapterStart && (
-								<div className="chapter-heading">
-									{number && (
-										<div className="chapter-heading-number">Chapter {number}</div>
-									)}
-									{chapter && <h2>{chapter.name}</h2>}
-									{chapter &&
-										chapter.originalName !== chapter.name &&
-										hasArabic(chapter.originalName) && (
-											<div className="font-quranic fs-4 text-end" dir="rtl">
-												{chapter.originalName}
-											</div>
-										)}
-								</div>
+								<ChapterHeading
+									number={chapter?.number || hadith.chapterNumber}
+									chapter={chapter}
+									lang={lang}
+									showTranslation={showTranslation}
+									arabicSize={arabicSize}
+									translationSize={translationSize}
+								/>
 							)}
 							<HadithCard
 								hadith={hadith}

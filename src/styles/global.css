@@ -1134,20 +1134,62 @@ footer a:hover {
     }
 }
 
-.chapter-heading {
-    margin: 2rem 0 1rem;
+/* Language choice in the reader settings: one pill with equal parts */
+.lang-pills {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--desert-dune);
+    border-radius: 999px;
+    background: var(--desert-sand);
 }
 
-.chapter-heading-number {
+.lang-pills button {
+    min-width: 40px;
+    height: 24px;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--desert-night);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang-pills button.active {
+    background: var(--desert-terracotta);
+    color: #fff;
+}
+
+/* With .bab-header-card. The text sizes come from the reader settings */
+.chapter-heading-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
     color: var(--desert-muted);
     font-size: 0.8rem;
     font-weight: 600;
 }
 
+.chapter-heading-arabic-intro,
+.chapter-heading-intro {
+    margin: 0.6rem 0 0;
+}
+
+.chapter-heading-arabic-intro {
+    line-height: 1.8;
+}
+
+.chapter-heading-intro {
+    color: var(--desert-muted);
+    line-height: 1.6;
+}
+
 .chapter-heading h2 {
-    margin-bottom: 0;
+    margin: 0.25rem 0 0;
     color: var(--desert-terracotta);
-    font-size: 1.2rem;
     font-weight: 700;
     line-height: 1.4;
 }
@@ -2689,6 +2731,20 @@ footer a:hover {
         padding-block: 0.75rem;
     }
 
+    .hadith-settings .form-check {
+        min-height: 40px;
+    }
+
+    /* Larger for fingers */
+    .lang-pills button {
+        min-width: 48px;
+        height: 32px;
+    }
+
+    .hadith-settings .form-check-label {
+        padding-block: 0.5rem;
+    }
+
     /* Fixed items sit above the tab bar */
     .audio-player-bar {
         bottom: var(--tab-bar-h);
@@ -3006,16 +3062,6 @@ footer a:hover {
         bottom: calc(var(--tab-bar-h) + 1rem);
     }
 
-    .chapter-heading {
-        margin: 0 -0.75rem;
-        padding: 1.25rem 0.75rem 0.5rem;
-        border-top: 1px solid var(--desert-dune);
-    }
-
-    .chapter-heading h2 {
-        font-size: 1.05rem;
-    }
-
     .hadith-reader .hadith-card {
         margin: 0 -0.75rem;
         padding: 0.75rem 0.75rem 1.25rem;
@@ -3031,7 +3077,6 @@ footer a:hover {
         margin-bottom: 0;
     }
 
-    .hadith-reader .chapter-banner + .hadith-entry > .chapter-heading,
     .hadith-reader .chapter-banner + .hadith-entry > div > .hadith-card,
     .hadith-reader .chapter-heading + div > .hadith-card {
         border-top: 0;

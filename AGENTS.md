@@ -98,7 +98,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getVerses(chapterSlug, cursor)` | `/quran/chapters/{slug}/verses` |
 | `getHadithCollections(type)` | `/hadith/collections`, all pages; leaves out collections without books |
 | `getHadithBooks(type, collectionSlug)` | `/hadith/books?type=…&collection=…`, all pages |
-| `getHadithChaptersMinimal(bookSlug)` | `/hadith/books/{slug}/chapters?all=1&minimal=1` |
+| `getHadithChapters(bookSlug)` | `/hadith/books/{slug}/chapters?all=1`, in all languages: the Arabic name and introduction are in the `ar` translation |
 | `getBookHadiths(bookSlug, cursor, perPage)` | `/hadith/books/{slug}/hadiths` |
 | `findHadithId(bookSlug, number)` | `/hadith/books/{slug}/hadiths/{number}` |
 | `getCourses({cursor, translation, search, type})` | `/courses` |
@@ -120,11 +120,11 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 ## 7. Language
 
 - `localStorage.site_language`: `en` (default), `ml` or `hi`. Always use `getSiteLanguage()` and `setSiteLanguage()` from `siteLanguage.js`. The selector is in the footer on desktop, and under "More" in the tab bar on phones and tablets (`BottomNav.jsx`).
-- `apiClient` adds `translation=<language>` to every request. A service needs to pass it only to ask for another language.
+- `apiClient` adds `translation=<language>` to every request. A service needs to pass it only to ask for another language, or `translation: null` for all languages.
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
 - Buttons and headings are English only. There is no translation file.
-- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API. The hadith page uses `services/translateText.js` and translates a hadith only when it comes near the screen.
+- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen.
 
 ## 8. Styles
 

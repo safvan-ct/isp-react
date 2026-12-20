@@ -6,7 +6,7 @@ const LANGUAGES = [
 
 function Toggle({ id, label, checked, onChange }) {
 	return (
-		<div className="form-check form-switch mb-2">
+		<div className="form-check form-switch mb-1">
 			<input
 				className="form-check-input"
 				type="checkbox"
@@ -23,8 +23,8 @@ function Toggle({ id, label, checked, onChange }) {
 
 function SizeSlider({ label, min, max, step, value, onChange }) {
 	return (
-		<label className="small text-muted d-block mb-2">
-			<span className="d-flex justify-content-between mb-1">
+		<label className="small text-muted d-block">
+			<span className="d-flex justify-content-between">
 				{label}
 				<span className="fw-bold" style={{ color: "var(--desert-terracotta)" }}>
 					{value}px
@@ -57,7 +57,7 @@ export default function HadithSettings({
 	onTranslationSize,
 }) {
 	return (
-		<div className="settings-dropdown p-3 mt-1">
+		<div className="settings-dropdown hadith-settings px-3 py-2 mt-1">
 			<Toggle
 				id="toggleHadithTranslation"
 				label="Translation"
@@ -72,23 +72,26 @@ export default function HadithSettings({
 			/>
 
 			{showTranslation && (
-				<div className="d-flex gap-1 flex-wrap mt-3" role="group" aria-label="Language">
-					{LANGUAGES.map((item) => (
-						<button
-							key={item.code}
-							type="button"
-							className={`filter-btn ${lang === item.code ? "active" : ""}`}
-							aria-label={item.name}
-							aria-pressed={lang === item.code}
-							onClick={() => onLang(item.code)}
-						>
-							{item.label}
-						</button>
-					))}
+				<div className="d-flex align-items-center justify-content-between gap-3 mt-1">
+					<span className="small fw-semibold">Language</span>
+					<div className="lang-pills" role="group" aria-label="Language">
+						{LANGUAGES.map((item) => (
+							<button
+								key={item.code}
+								type="button"
+								className={lang === item.code ? "active" : ""}
+								aria-label={item.name}
+								aria-pressed={lang === item.code}
+								onClick={() => onLang(item.code)}
+							>
+								{item.label}
+							</button>
+						))}
+					</div>
 				</div>
 			)}
 
-			<hr className="my-3" style={{ borderColor: "var(--desert-dune)" }} />
+			<hr className="my-2" style={{ borderColor: "var(--desert-dune)" }} />
 
 			<SizeSlider
 				label="Arabic Size"
