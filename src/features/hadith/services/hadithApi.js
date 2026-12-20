@@ -16,11 +16,11 @@ const getAllPages = async (url, params = {}) => {
   return items;
 };
 
-/** The language of the visitor, English, or the first one. */
+/** The language of the visitor, English, or the first one. Never Arabic: that is shown beside it. */
 const pickTranslation = (translations = []) =>
   translations.find((t) => t.lang === getSiteLanguage()) ||
   translations.find((t) => t.lang === 'en') ||
-  translations[0];
+  translations.find((t) => t.lang !== 'ar');
 
 const toBook = (item) => ({
   id: item.id,
@@ -28,6 +28,7 @@ const toBook = (item) => ({
   number: item.number || '',
   name: pickTranslation(item.translations)?.name || item.name,
   originalName: item.name,
+  arabicName: item.translations?.find((t) => t.lang === 'ar')?.name || '', // only with all languages
   collection: item.collection || null,
   chapterCount: item.chapter_count || 0,
   hadithCount: item.hadith_count || 0,
@@ -104,11 +105,14 @@ export const getHadithBooks = async (type, collectionSlug) => {
   }
 };
 
-/** Hadiths of a whole book in the order of the source, with or without chapters. */
+/**
+ * Hadiths of a whole book in the order of the source, with or without chapters.
+ * In all languages, because the Arabic name of the book is a translation.
+ */
 export const getBookHadiths = async (bookSlug, cursor = null, perPage = 20) => {
   try {
     const response = await apiClient.get(`/hadith/books/${bookSlug}/hadiths`, {
-      params: { per_page: perPage, ...(cursor && { cursor }) },
+      params: { per_page: perPage, translation: null, ...(cursor && { cursor }) },
     });
     const { book, verses } = response.data;
     return {

@@ -294,6 +294,11 @@ export default function HadithDetailPage() {
 				{/* Phone, tablet */}
 				<header className="collection-heading d-lg-none">
 					<h1 className="collection-heading-name">{book.name}</h1>
+					{book.arabicName && (
+						<div className="book-arabic-name font-quranic" dir="rtl" lang="ar">
+							{book.arabicName}
+						</div>
+					)}
 					{collection && (
 						<p className="collection-heading-info">{collection.name}</p>
 					)}
@@ -302,13 +307,22 @@ export default function HadithDetailPage() {
 
 				{/* Desktop */}
 				<section className="chapter-banner mb-4 shadow-sm d-none d-lg-block">
-					{collection && (
-						<span className="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold">
-							{collection.name}
-						</span>
-					)}
-					<h1 className="fw-bold display-6 mb-1 text-white">{title}</h1>
-					<p className="mb-0 opacity-75 small">{totals}</p>
+					<div className="d-flex align-items-center justify-content-between gap-5">
+						<div>
+							{collection && (
+								<span className="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold">
+									{collection.name}
+								</span>
+							)}
+							<h1 className="fw-bold display-6 mb-1 text-white">{title}</h1>
+							<p className="mb-0 opacity-75 small">{totals}</p>
+						</div>
+						{book.arabicName && (
+							<div className="book-arabic-name font-quranic" dir="rtl" lang="ar">
+								{book.arabicName}
+							</div>
+						)}
+					</div>
 				</section>
 
 				{hadiths.length === 0 && (

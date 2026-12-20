@@ -99,7 +99,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getHadithCollections(type)` | `/hadith/collections`, all pages; leaves out collections without books |
 | `getHadithBooks(type, collectionSlug)` | `/hadith/books?type=…&collection=…`, all pages |
 | `getHadithChapters(bookSlug)` | `/hadith/books/{slug}/chapters?all=1`, in all languages: the Arabic name and introduction are in the `ar` translation |
-| `getBookHadiths(bookSlug, cursor, perPage)` | `/hadith/books/{slug}/hadiths` |
+| `getBookHadiths(bookSlug, cursor, perPage)` | `/hadith/books/{slug}/hadiths`, in all languages: the Arabic name of the book is its `ar` translation |
 | `findHadith(collection, number, bookSlug)` | `/hadith/collections/{type}/{slug}/hadiths/{number}?book=…`: from any book of the collection |
 | `getCourses({cursor, translation, search, type})` | `/courses` |
 | `getCourseDetails(slug)` | `/courses/{slug}` |

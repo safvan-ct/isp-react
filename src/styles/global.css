@@ -1119,6 +1119,14 @@ footer a:hover {
     font-weight: 700;
 }
 
+/* Arabic name of the book, at the right end of the banner */
+.book-arabic-name {
+    max-width: 50%;
+    color: var(--desert-gold);
+    font-size: 2.4rem;
+    line-height: 1.6;
+}
+
 /* Title of the book between the arrows to the books before and after it */
 .book-switch {
     display: flex;
@@ -3284,6 +3292,11 @@ a.book-arrow:hover {
 
     .collection-heading-info {
         margin-bottom: 0;
+    }
+
+    .collection-heading .book-arabic-name {
+        max-width: none;
+        font-size: 1.4rem;
     }
 
     .surah-heading-info,
