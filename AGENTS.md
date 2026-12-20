@@ -19,7 +19,7 @@ npx eslint src/path/File.jsx     # check the changed files
 npm run build                    # writes dist/ (not in git); ask first
 ```
 
-`.env` holds one setting, `VITE_API_URL`: the base URL of the API with `/api/v1`. Without it, `http://127.0.0.1:8000/api/v1` is used. Vite reads it at start and at build time, so restart or rebuild after a change. Everything that starts with `VITE_` ends up in the browser: **never put a key or password there**.
+`.env` holds one setting, `VITE_API_URL`: the base URL of the API with `/api/v1`. Without it, `http://127.0.0.1:8000/api/v1` is used. Vite reads it at start and at build time, so restart or rebuild after a change. `npm run build` takes it from `.env.production` (the live API), which wins over `.env` (your local API). Everything that starts with `VITE_` ends up in the browser: **never put a key or password there**.
 
 **Working rules, set by the project owner:**
 
