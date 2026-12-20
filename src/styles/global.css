@@ -3115,7 +3115,28 @@ footer a:hover {
         line-height: 1.5;
     }
 
-    .surah-heading-info {
+    .collection-heading {
+        margin: -1rem -0.75rem 0.75rem;
+        padding: 0.6rem 0.75rem 0.7rem;
+        border-bottom: 1px solid var(--desert-dune);
+        text-align: center;
+    }
+
+    .collection-heading-name {
+        margin-bottom: 0.1rem;
+        color: var(--desert-terracotta);
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-wrap: balance;
+    }
+
+    .collection-heading-info {
+        margin-bottom: 0;
+    }
+
+    .surah-heading-info,
+    .collection-heading-info {
         color: var(--desert-muted);
         font-size: 0.85rem;
     }

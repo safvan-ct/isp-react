@@ -58,7 +58,7 @@ export default function HadithBooksPage() {
 					withBack
 				/>
 
-				<nav aria-label="breadcrumb" className="mb-3">
+				<nav aria-label="breadcrumb" className="mb-3 d-none d-lg-block">
 					<ol className="breadcrumb small m-0">
 						<li className="breadcrumb-item">
 							<Link to="/" className="text-decoration-none">
@@ -77,12 +77,12 @@ export default function HadithBooksPage() {
 				</nav>
 
 				{/* Phone, tablet */}
-				<header className="d-lg-none mb-3">
-					<h1 className="h5 fw-bold mb-1">{collection.name}</h1>
+				<header className="collection-heading d-lg-none">
+					<h1 className="collection-heading-name">{collection.name}</h1>
 					{collection.writer && (
-						<p className="small text-muted mb-0">{collection.writer}</p>
+						<p className="collection-heading-info">{collection.writer}</p>
 					)}
-					<p className="small text-muted mb-0">{totals}</p>
+					<p className="collection-heading-info">{totals}</p>
 				</header>
 
 				{/* Desktop */}
