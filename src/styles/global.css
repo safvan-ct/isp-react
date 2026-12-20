@@ -1038,6 +1038,14 @@ footer a:hover {
     box-shadow: 0 10px 25px rgba(31, 27, 22, 0.12);
 }
 
+/* Arabic name in a row: in the colour of the row, and never cut off */
+.surah-select-arabic {
+    flex-shrink: 0;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
 @media (max-width: 480px) {
     .surah-select-dropdown {
         left: -35px;
@@ -2642,6 +2650,31 @@ a.book-arrow:hover {
 
     .app-bar .brand-wordmark {
         font-size: 1.9rem;
+    }
+
+    /* Home: only the logo and slogan, so it belongs to the page and scrolls away */
+    .navbar-desert.navbar-home {
+        position: static;
+        height: auto;
+        padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) 0 0 !important;
+        border-bottom: 0;
+        background: transparent;
+        backdrop-filter: none;
+    }
+
+    .navbar-home .app-bar {
+        justify-content: center;
+        height: auto;
+        text-align: center;
+    }
+
+    .navbar-home .app-bar .brand-wordmark {
+        font-size: 2.2rem;
+    }
+
+    .navbar-home .brand-slogan {
+        margin-top: 0.6rem;
+        font-size: 0.62rem;
     }
 
     .app-bar-title {

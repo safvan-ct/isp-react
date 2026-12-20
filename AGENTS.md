@@ -48,6 +48,7 @@ src/services/siteLanguage.js       the language of the visitor
 src/services/mockData.js           fixed texts for the track pages
 src/styles/global.css              all styles
 public/manifest.webmanifest, icons/  make the site installable; there is no service worker
+public/.htaccess                   live server: index.html for all pages, and never an old copy of it
 public/v2/                         HTML design drafts; the app does not load them
 ```
 
@@ -125,7 +126,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
 - Buttons and headings are English only. There is no translation file.
-- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen.
+- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen. That page starts in the language of the site, and a text that the API already has in that language is not sent to Google.
 
 ## 8. Styles
 
@@ -137,6 +138,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `global.css` is one file with a section per page, such as "QURAN-VS" for the surah page and "LMS LEARNING" for the lesson page. All rules are global, and some classes are defined more than once (`.search-input-group`, `.filter-btn`): search for a class before you change or reuse it.
 - The navbar is fixed at the top of the page, and the bars below it have their own `top` and `z-index`. On desktop its height is `--nav-h`: use `top: var(--nav-h)` for a bar below it, not a number.
 - **Below 992px the site looks like an app**: an app bar with title and back arrow (`Navbar`), a tab bar (`BottomNav`), no footer and no breadcrumbs. Its styles are the section "APP SHELL", which must stay **last** in `global.css`.
+  - On Home the app bar holds only the logo and slogan, and scrolls away with the page (`.navbar-home`); on all other screens it stays.
   - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
   - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
@@ -209,7 +211,6 @@ Do not fix these silently: ask the owner first.
 **Links and data**
 - `/donate` (navbar, "More" sheet, course page) and `/courses/view/…` (track page) have no route and lead to the home page.
 - `LearningPage` opens a lesson by its slug alone. Slugs are unique only inside a chapter, so a repeated one can show the lesson of another course.
-- The Google translation of hadiths always assumes English text. When the site language is Malayalam or Hindi, the text it gets is often not English.
 
 **Code**
 - `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML from the CMS, without cleaning. The tutor chat does the same with what the visitor types. Never use it for other input.

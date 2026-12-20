@@ -499,11 +499,12 @@ export default function SurahPage() {
 												}}
 											>
 												<span className="text-truncate me-2">
-													{c.id}. Surah {c.name}
+													{c.id}. {c.name}
 												</span>
 												<span
-													className="font-quranic text-muted small"
+													className="font-quranic surah-select-arabic"
 													dir="rtl"
+													lang="ar"
 												>
 													{c.arabicName}
 												</span>

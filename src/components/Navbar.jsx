@@ -7,7 +7,9 @@ export default function Navbar() {
 	const { title, backTo } = getScreen(pathname);
 
 	return (
-		<nav className="navbar navbar-expand-lg navbar-desert sticky-top py-1 py-lg-2">
+		<nav
+			className={`navbar navbar-expand-lg navbar-desert sticky-top py-1 py-lg-2 ${title ? "" : "navbar-home"}`}
+		>
 			{/* App bar (phone, tablet): the links are in BottomNav */}
 			<div className="app-bar d-lg-none">
 				{backTo && (
@@ -20,6 +22,7 @@ export default function Navbar() {
 				) : (
 					<Link to="/" className="text-decoration-none" aria-label="Home">
 						<BrandLogo variant="nav" />
+						<span className="brand-slogan">Islamic learning platform.</span>
 					</Link>
 				)}
 			</div>

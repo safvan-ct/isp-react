@@ -1,4 +1,4 @@
-/** Machine translation in the browser, from English, through the free Google Translate address. */
+/** Machine translation in the browser, through the free Google Translate address. */
 
 const cache = new Map();
 
@@ -17,22 +17,22 @@ const chunkText = (text, maxLen = 400) => {
 	return chunks;
 };
 
-const translateChunk = async (text, lang) => {
-	const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${lang}&dt=t&q=${encodeURIComponent(text)}`;
+const translateChunk = async (text, from, to) => {
+	const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
 	const res = await fetch(url);
 	if (!res.ok) throw new Error(`HTTP ${res.status}`);
 	const data = await res.json();
 	return data[0]?.map((part) => part[0]).join("") || text;
 };
 
-/** Gives the text back unchanged for English, or when the translation fails. */
-export const translateText = async (text, lang) => {
-	if (!text || lang === "en") return text;
-	const key = `${lang}::${text}`;
+/** Gives the text back unchanged when it is in that language already, or when the translation fails. */
+export const translateText = async (text, from, to) => {
+	if (!text || from === to) return text;
+	const key = `${from}:${to}::${text}`;
 	if (cache.has(key)) return cache.get(key);
 	try {
 		const parts = await Promise.all(
-			chunkText(text).map((chunk) => translateChunk(chunk, lang)),
+			chunkText(text).map((chunk) => translateChunk(chunk, from, to)),
 		);
 		const translated = parts.join(" ");
 		cache.set(key, translated);

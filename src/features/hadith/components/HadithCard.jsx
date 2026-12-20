@@ -32,6 +32,7 @@ export default function HadithCard({
 	} = useMachineTranslation(
 		rootRef,
 		[hadith.narrator, hadith.translatedHeading, hadith.translation],
+		hadith.lang,
 		lang,
 		showTranslation,
 	);

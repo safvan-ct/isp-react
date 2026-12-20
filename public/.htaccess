@@ -1,0 +1,25 @@
+# For the web server of the live site (Hostinger). The build copies it to dist/.
+
+# Pages such as /hadith/sunnah-bukhari-1 are no files: React shows them, so send index.html.
+# Not for /assets/: a missing script must stay a 404.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/assets/
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Ask the server for a new index.html at every visit. Without this, phones and the
+# installed app keep showing the old version for days after an upload.
+# The files in /assets/ may stay: each build gives them new names.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|webmanifest)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

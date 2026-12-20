@@ -57,6 +57,7 @@ const toHadith = (item) => {
     number: item.hadith_number || '',
     volume: item.volume,
     grade: translation?.status || item.status || '',
+    lang: translation?.lang || 'en', // of the narrator, heading and translation
     heading: item.heading || '',
     text: item.text || '',
     narrator: cleanNarrator(narrator),
@@ -164,6 +165,7 @@ export const getHadithChapters = async (bookSlug) => {
         id: item.id,
         slug: item.slug,
         number: item.chapter_number || '',
+        lang: translation?.lang || 'en', // of the name and introduction
         name: translation?.name || (arabic?.name ? '' : item.name),
         intro: translation?.description || '',
         arabicName: arabic?.name || '',

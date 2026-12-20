@@ -26,16 +26,17 @@ const SEPARATOR = "\u0000";
  *
  * @param {object} ref The element of the card
  * @param {string[]} texts An empty text stays empty
- * @param {string} lang "en" gives the texts back unchanged
+ * @param {string} from Language of the texts
+ * @param {string} lang Wanted language; the same one gives the texts back unchanged
  * @param {boolean} active False while translations are switched off
  * @returns {{texts: string[], isTranslating: boolean}} In the same order; the given texts until the translation is there
  */
-export default function useMachineTranslation(ref, texts, lang, active) {
+export default function useMachineTranslation(ref, texts, from, lang, active) {
 	const [result, setResult] = useState(null);
 
 	// One string, so that a new array with the same texts is not translated again
 	const source = texts.join(SEPARATOR);
-	const isWanted = active && lang !== "en" && texts.some(Boolean);
+	const isWanted = active && lang !== from && texts.some(Boolean);
 	const isNear = useNearScreen(ref, isWanted);
 	const isReady = result?.lang === lang && result.source === source;
 	const isTranslating = isWanted && isNear && !isReady;
@@ -44,14 +45,14 @@ export default function useMachineTranslation(ref, texts, lang, active) {
 		if (!isTranslating) return;
 		let ignore = false;
 		Promise.all(
-			source.split(SEPARATOR).map((text) => translateText(text, lang)),
+			source.split(SEPARATOR).map((text) => translateText(text, from, lang)),
 		).then((translated) => {
 			if (!ignore) setResult({ lang, source, texts: translated });
 		});
 		return () => {
 			ignore = true;
 		};
-	}, [isTranslating, source, lang]);
+	}, [isTranslating, source, from, lang]);
 
 	return { texts: isReady && isWanted ? result.texts : texts, isTranslating };
 }

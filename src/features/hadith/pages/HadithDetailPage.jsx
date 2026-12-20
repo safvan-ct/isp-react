@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import useSavedNumber from "../../../hooks/useSavedNumber";
+import { getSiteLanguage } from "../../../services/siteLanguage";
 import BookArrow from "../components/BookArrow";
 import ChapterHeading from "../components/ChapterHeading";
 import ChapterSheet from "../components/ChapterSheet";
@@ -55,7 +56,7 @@ export default function HadithDetailPage() {
 	const [translationSize, setTranslationSize] = useSavedNumber("hadith_translation_size", 14, 12, 24);
 	const [showTranslation, setShowTranslation] = useState(true);
 	const [isSideBySide, setIsSideBySide] = useState(false);
-	const [lang, setLang] = useState("en");
+	const [lang, setLang] = useState(getSiteLanguage);
 
 	/** Go to the first hadith that passes the test, also when it is not loaded yet. */
 	const jumpTo = async (test, isHighlighted = false) => {
@@ -157,6 +158,9 @@ export default function HadithDetailPage() {
 	]
 		.filter(Boolean)
 		.join(" · ");
+	// The CMS has few translations of hadiths: the visitor should know when it is not one of them
+	const isMachineTranslated =
+		showTranslation && hadiths.some((h) => h.translation && h.lang !== lang);
 	const chapterById = new Map(chapters.map((c) => [c.id, c]));
 	const togglePanel = (panel) =>
 		setOpenPanel((current) => (current === panel ? null : panel));
@@ -303,6 +307,11 @@ export default function HadithDetailPage() {
 						<p className="collection-heading-info">{collection.name}</p>
 					)}
 					<p className="collection-heading-info">{totals}</p>
+					{isMachineTranslated && (
+						<p className="collection-heading-info">
+							<i className="bi bi-translate me-1"></i>Translated by Google
+						</p>
+					)}
 				</header>
 
 				{/* Desktop */}
@@ -316,6 +325,11 @@ export default function HadithDetailPage() {
 							)}
 							<h1 className="fw-bold display-6 mb-1 text-white">{title}</h1>
 							<p className="mb-0 opacity-75 small">{totals}</p>
+							{isMachineTranslated && (
+								<p className="mb-0 mt-1 opacity-75 small">
+									<i className="bi bi-translate me-1"></i>Translated by Google
+								</p>
+							)}
 						</div>
 						{book.arabicName && (
 							<div className="book-arabic-name font-quranic" dir="rtl" lang="ar">
