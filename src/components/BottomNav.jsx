@@ -94,24 +94,28 @@ export default function BottomNav() {
 							</button>
 						</div>
 
-						<div className="app-sheet-label">Site Language</div>
-						{SITE_LANGUAGES.map((lang) => {
-							const isSelected = lang.code === currentLang;
-							return (
-								<button
-									key={lang.code}
-									type="button"
-									className={`app-sheet-row ${isSelected ? "active" : ""}`}
-									aria-pressed={isSelected}
-									onClick={() =>
-										isSelected ? closeSheet() : setSiteLanguage(lang.code)
-									}
-								>
-									<span lang={lang.code}>{lang.name}</span>
-									{isSelected && <i className="bi bi-check-lg"></i>}
-								</button>
-							);
-						})}
+						<div className="d-flex align-items-center justify-content-between gap-3">
+							<span className="small fw-semibold">Site Language</span>
+							<div className="lang-pills" role="group" aria-label="Site Language">
+								{SITE_LANGUAGES.map((lang) => {
+									const isSelected = lang.code === currentLang;
+									return (
+										<button
+											key={lang.code}
+											type="button"
+											className={isSelected ? "active" : ""}
+											aria-label={lang.name}
+											aria-pressed={isSelected}
+											onClick={() =>
+												isSelected ? closeSheet() : setSiteLanguage(lang.code)
+											}
+										>
+											{lang.label}
+										</button>
+									);
+								})}
+							</div>
+						</div>
 
 						<Link
 							to="/donate"

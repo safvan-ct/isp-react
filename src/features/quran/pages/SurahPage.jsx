@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { useAudioPlayer, useAudioProgress } from "../../../hooks/useAudioPlayer";
 import useSavedNumber from "../../../hooks/useSavedNumber";
+import { play, togglePlay } from "../../../services/audioPlayer";
 import { useQuranVerses, useMinimalChapters } from "../hooks/useQuran";
 
 export default function SurahPage() {
@@ -23,7 +25,6 @@ export default function SurahPage() {
 		apiChapter || chapters.find((c) => c.slug === surahSlug);
 
 	// States
-	const [activePlayingVerse, setActivePlayingVerse] = useState(null);
 	const [expandedTafsirs, setExpandedTafsirs] = useState({});
 	const [bookmarks, setBookmarks] = useState({});
 	const [copiedVerse, setCopiedVerse] = useState(null);
@@ -34,73 +35,34 @@ export default function SurahPage() {
 	const [arabicFontSize, setArabicFontSize] = useSavedNumber("quran_arabic_size", 28, 20, 44);
 	const [translationFontSize, setTranslationFontSize] = useSavedNumber("quran_translation_size", 15, 12, 24);
 	const [isReadMode, setIsReadMode] = useState(false);
-	const audioRef = useRef(null);
-	const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-	const [audioTime, setAudioTime] = useState(0);
-	const [audioDuration, setAudioDuration] = useState(0);
-	const [playbackRate, setPlaybackRate] = useState(1.0);
-	const [isRepeat, setIsRepeat] = useState(false);
-	const [isPlayingFullSurah, setIsPlayingFullSurah] = useState(false);
-	const isPlayingFullSurahRef = useRef(false);
-	const pendingNextVerseRef = useRef(null);
 
-	// Synchronize ref with state
+	// The player belongs to the whole site; here it counts only while it plays this page
+	const { track, isPlaying: isPlayerPlaying } = useAudioPlayer();
+	const { time: audioTime, duration: audioDuration } = useAudioProgress();
+	const surahPath = `/quran/${surahSlug}`;
+	const activePlayingVerse =
+		track?.path === surahPath ? `${track.chapterId}:${track.verse}` : null;
+	const isAudioPlaying = Boolean(activePlayingVerse) && isPlayerPlaying;
+
+	// Load on until the playing verse is there
+	const isPlayingVerseMissing =
+		activePlayingVerse && !verses.some((v) => v.verseKey === activePlayingVerse);
+	const canLoadMore =
+		apiChapter?.slug === surahSlug && nextCursor && !versesLoading && !loadingMore;
 	useEffect(() => {
-		isPlayingFullSurahRef.current = isPlayingFullSurah;
-	}, [isPlayingFullSurah]);
+		if (isPlayingVerseMissing && canLoadMore) loadMore();
+	}, [isPlayingVerseMissing, canLoadMore, loadMore]);
 
-	const stopAudio = () => {
-		if (audioRef.current) {
-			try {
-				audioRef.current.pause();
-				audioRef.current.currentTime = 0;
-				audioRef.current.src = "";
-			} catch (err) {
-				console.error("Audio pause error:", err);
-			}
-			audioRef.current = null;
-		}
-		setActivePlayingVerse(null);
-		setIsAudioPlaying(false);
-		setIsPlayingFullSurah(false);
-		isPlayingFullSurahRef.current = false;
-		pendingNextVerseRef.current = null;
-		setAudioTime(0);
-		setAudioDuration(0);
-	};
-
-	// Cleanup and stop audio when surah slug changes or on unmount
+	// Scroll to each verse once when it starts to play, not again when more verses load
+	const scrolledToRef = useRef(null);
 	useEffect(() => {
-		stopAudio();
-		return () => {
-			stopAudio();
-		};
-	}, [surahSlug]);
-
-	// Continuous autoplay handler when loading more verses
-	useEffect(() => {
-		if (pendingNextVerseRef.current && !versesLoading && !loadingMore) {
-			const nextKey = pendingNextVerseRef.current;
-			const found = verses.some((v) => v.verseKey === nextKey);
-			if (found) {
-				pendingNextVerseRef.current = null;
-				handlePlayAudio(nextKey);
-			}
-		}
-	}, [verses, versesLoading, loadingMore]);
-
-	// Auto-scroll active playing verse card into view
-	useEffect(() => {
-		if (activePlayingVerse) {
-			const idx = verses.findIndex((v) => v.verseKey === activePlayingVerse);
-			if (idx !== -1) {
-				const el = document.getElementById(`v${idx + 1}`);
-				if (el) {
-					el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-				}
-			}
-		}
-	}, [activePlayingVerse, verses]);
+		if (scrolledToRef.current === activePlayingVerse) return;
+		const idx = verses.findIndex((v) => v.verseKey === activePlayingVerse);
+		const el = document.getElementById(`v${idx + 1}`);
+		if (activePlayingVerse && !el) return; // not loaded yet
+		scrolledToRef.current = activePlayingVerse;
+		el?.scrollIntoView({ behavior: "smooth", block: "center" });
+	});
 
 	// Word-by-word active audio text color highlighter
 	const renderArabicWithWordHighlight = (
@@ -176,155 +138,27 @@ export default function SurahPage() {
 		}));
 	};
 
-	const handlePlayAudio = (verseKey) => {
-		if (activePlayingVerse === verseKey) {
-			if (audioRef.current) {
-				audioRef.current.pause();
-			}
-			setActivePlayingVerse(null);
-			setIsAudioPlaying(false);
-			setIsPlayingFullSurah(false);
-			isPlayingFullSurahRef.current = false;
-			pendingNextVerseRef.current = null;
-			return;
-		}
-
-		if (audioRef.current) {
-			audioRef.current.pause();
-			audioRef.current = null;
-		}
-
-		setIsPlayingFullSurah(true);
-		isPlayingFullSurahRef.current = true;
-		pendingNextVerseRef.current = null;
-
-		// Split "1:1" to chapter 1, ayah 1
-		const [chapterId, verseNumber] = verseKey.split(":");
-		const audioUrl = `https://the-quran-project.github.io/Quran-Audio/Data/1/${chapterId}_${verseNumber}.mp3`;
-
-		const audio = new Audio(audioUrl);
-		audio.playbackRate = playbackRate;
-		audio.loop = isRepeat;
-		audioRef.current = audio;
-		setActivePlayingVerse(verseKey);
-		setIsAudioPlaying(true);
-
-		audio.play().catch((err) => {
-			console.error("Audio playback failed:", err);
-			setActivePlayingVerse(null);
-			setIsAudioPlaying(false);
-			setIsPlayingFullSurah(false);
-			isPlayingFullSurahRef.current = false;
+	const playFrom = (verse) =>
+		play({
+			chapterId: currentChapter.id,
+			verse,
+			lastVerse: currentChapter.versesCount || verse,
+			name: currentChapter.name,
+			path: surahPath,
 		});
 
-		// Attach Audio Listeners
-		audio.ontimeupdate = () => {
-			setAudioTime(audio.currentTime);
-		};
-		audio.onloadedmetadata = () => {
-			setAudioDuration(audio.duration || 0);
-		};
-		audio.onplay = () => {
-			setIsAudioPlaying(true);
-		};
-		audio.onpause = () => {
-			setIsAudioPlaying(false);
-		};
-		audio.onended = () => {
-			setIsAudioPlaying(false);
-
-			if (isPlayingFullSurahRef.current) {
-				const currentIndex = verses.findIndex((v) => v.verseKey === verseKey);
-				if (currentIndex !== -1 && currentIndex < verses.length - 1) {
-					const nextVerse = verses[currentIndex + 1];
-					handlePlayAudio(nextVerse.verseKey);
-					setTimeout(() => {
-						const nextEl = document.getElementById(`v${currentIndex + 2}`);
-						if (nextEl) {
-							nextEl.scrollIntoView({ behavior: "smooth", block: "center" });
-						}
-					}, 300);
-					return;
-				}
-
-				if (nextCursor) {
-					const [chapId, vNum] = verseKey.split(":");
-					const nextVerseNumber = parseInt(vNum) + 1;
-					pendingNextVerseRef.current = `${chapId}:${nextVerseNumber}`;
-					loadMore();
-					return;
-				}
-
-				setIsPlayingFullSurah(false);
-				isPlayingFullSurahRef.current = false;
-				setActivePlayingVerse(null);
-				audioRef.current = null;
-				return;
-			}
-
-			setActivePlayingVerse(null);
-			audioRef.current = null;
-		};
+	const handlePlayAudio = (verse) => {
+		if (activePlayingVerse === verse.verseKey) {
+			togglePlay();
+			return;
+		}
+		scrolledToRef.current = verse.verseKey; // the visitor is looking at it
+		playFrom(verse.number_in_chapter);
 	};
 
 	const togglePlayFullSurah = () => {
-		if (isPlayingFullSurah) {
-			if (audioRef.current && isAudioPlaying) {
-				audioRef.current.pause();
-			} else if (audioRef.current) {
-				audioRef.current
-					.play()
-					.catch((err) => console.error("Audio playback failed:", err));
-			}
-		} else {
-			if (verses && verses.length > 0) {
-				setIsPlayingFullSurah(true);
-				handlePlayAudio(verses[0].verseKey);
-
-				setTimeout(() => {
-					const firstEl = document.getElementById("v1");
-					if (firstEl) {
-						firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
-					}
-				}, 300);
-			}
-		}
-	};
-
-	const handleMainPlayPause = () => {
-		if (!audioRef.current) return;
-		if (isAudioPlaying) {
-			audioRef.current.pause();
-		} else {
-			audioRef.current
-				.play()
-				.catch((err) => console.error("Play failed:", err));
-		}
-	};
-
-	const toggleSpeed = () => {
-		const rates = [1.0, 1.25, 1.5, 2.0];
-		const currentIndex = rates.indexOf(playbackRate);
-		const nextRate = rates[(currentIndex + 1) % rates.length];
-		setPlaybackRate(nextRate);
-		if (audioRef.current) {
-			audioRef.current.playbackRate = nextRate;
-		}
-	};
-
-	const toggleRepeat = () => {
-		const nextRepeat = !isRepeat;
-		setIsRepeat(nextRepeat);
-		if (audioRef.current) {
-			audioRef.current.loop = nextRepeat;
-		}
-	};
-
-	const formatTime = (secs) => {
-		if (isNaN(secs)) return "0:00";
-		const minutes = Math.floor(secs / 60);
-		const seconds = Math.floor(secs % 60);
-		return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+		if (activePlayingVerse) togglePlay();
+		else playFrom(1);
 	};
 
 	const formatArabicNumber = (number) =>
@@ -343,14 +177,12 @@ export default function SurahPage() {
 
 	const goToPrevSurah = () => {
 		if (!isFirst) {
-			stopAudio();
 			navigate(`/quran/${chapters[currentIndex - 1].slug}`);
 		}
 	};
 
 	const goToNextSurah = () => {
 		if (!isLast) {
-			stopAudio();
 			navigate(`/quran/${chapters[currentIndex + 1].slug}`);
 		}
 	};
@@ -406,7 +238,6 @@ export default function SurahPage() {
 			style={{
 				backgroundColor: "var(--desert-sand)",
 				minHeight: "80vh",
-				paddingBottom: activePlayingVerse ? "80px" : "0",
 			}}
 		>
 			{/* Sticky Reader Navigation & Fast Controls */}
@@ -470,7 +301,6 @@ export default function SurahPage() {
 											<button
 												key={c.id}
 												onClick={() => {
-													stopAudio();
 													navigate(`/quran/${c.slug}`);
 													setIsDropdownOpen(false);
 												}}
@@ -535,16 +365,16 @@ export default function SurahPage() {
 							className="reader-btn"
 							onClick={togglePlayFullSurah}
 							title={
-								isPlayingFullSurah && isAudioPlaying
+								isAudioPlaying
 									? "Pause Full Surah"
 									: "Play Full Surah"
 							}
 						>
 							<i
-								className={`bi ${isPlayingFullSurah && isAudioPlaying ? "bi-pause-fill" : "bi-play-fill"}`}
+								className={`bi ${isAudioPlaying ? "bi-pause-fill" : "bi-play-fill"}`}
 							></i>{" "}
 							<span className="d-none d-md-inline">
-								{isPlayingFullSurah && isAudioPlaying
+								{isAudioPlaying
 									? "Playing Surah"
 									: "Play Full Surah"}
 							</span>
@@ -843,7 +673,7 @@ export default function SurahPage() {
 													? "Pause Verse Audio"
 													: "Play Verse Audio"
 											}
-											onClick={() => handlePlayAudio(verse.verseKey)}
+											onClick={() => handlePlayAudio(verse)}
 										>
 											<i
 												className={`bi ${isPlaying && isAudioPlaying ? "bi-pause-circle-fill text-danger" : "bi-play-circle-fill text-warning"} fs-5`}
@@ -1015,116 +845,6 @@ export default function SurahPage() {
 				</div> */}
 			</main>
 
-			{/* Sticky Bottom Audio Player Bar */}
-			{activePlayingVerse && (
-				<div className="audio-player-bar text-start">
-					<div className="container d-flex align-items-center justify-content-between gap-3">
-						{/* Currently Playing Info */}
-						<div className="d-flex align-items-center gap-3">
-							<button
-								className="btn-play-main border-0"
-								onClick={handleMainPlayPause}
-								style={{ cursor: "pointer" }}
-							>
-								<i
-									className={`bi ${isAudioPlaying ? "bi-pause-fill" : "bi-play-fill"}`}
-								></i>
-							</button>
-							<div>
-								<div className="fw-bold text-white small mb-0">
-									{currentChapter.name} • Verse{" "}
-									{activePlayingVerse.split(":")[1] || activePlayingVerse}
-								</div>
-								{/* <small
-									className="text-white-50"
-									style={{ fontSize: "0.75rem" }}
-								>
-									Mishary Rashid Alafasy
-								</small> */}
-							</div>
-						</div>
-
-						{/* Playback Progress Bar (Hidden on small screens) */}
-						<div
-							className="d-none d-md-flex align-items-center gap-2 flex-grow-1 mx-4"
-							style={{ maxWidth: "400px" }}
-						>
-							<span
-								className="small text-white-50"
-								style={{ fontSize: "0.75rem", minWidth: "30px" }}
-							>
-								{formatTime(audioTime)}
-							</span>
-							<input
-								type="range"
-								className="form-range progress-slider flex-grow-1"
-								min="0"
-								max={audioDuration || 100}
-								value={audioTime}
-								onChange={(e) => {
-									const time = parseFloat(e.target.value);
-									setAudioTime(time);
-									if (audioRef.current) {
-										audioRef.current.currentTime = time;
-									}
-								}}
-								style={{
-									height: "6px",
-									cursor: "pointer",
-									accentColor: "var(--desert-gold)",
-									backgroundColor: "rgba(255,255,255,0.15)",
-									borderRadius: "3px",
-								}}
-							/>
-							<span
-								className="small text-white-50"
-								style={{ fontSize: "0.75rem", minWidth: "30px" }}
-							>
-								{formatTime(audioDuration)}
-							</span>
-						</div>
-
-						{/* Quick Audio Controls */}
-						<div className="d-flex align-items-center gap-2 text-white">
-							<button
-								className="btn btn-sm text-white-50 p-1 border-0 bg-transparent"
-								title="Playback Speed"
-								onClick={toggleSpeed}
-								style={{ cursor: "pointer" }}
-							>
-								<span className="badge bg-secondary">
-									{playbackRate.toFixed(2)}x
-								</span>
-							</button>
-							<button
-								className="btn btn-sm text-white-50 p-1 border-0 bg-transparent"
-								title="Repeat Toggle"
-								onClick={toggleRepeat}
-								style={{ cursor: "pointer" }}
-							>
-								<i
-									className={`bi bi-repeat fs-5 ${isRepeat ? "text-warning" : "text-white-50"}`}
-								></i>
-							</button>
-							<button
-								className="btn btn-sm text-white-50 p-1 border-0 bg-transparent"
-								title="Close Player"
-								onClick={() => {
-									if (audioRef.current) {
-										audioRef.current.pause();
-										audioRef.current = null;
-									}
-									setActivePlayingVerse(null);
-									setIsAudioPlaying(false);
-								}}
-								style={{ cursor: "pointer" }}
-							>
-								<i className="bi bi-x-lg fs-5 text-white"></i>
-							</button>
-						</div>
-					</div>
-				</div>
-			)}
 		</div>
 	);
 }

@@ -1,13 +1,7 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
+import AyahOfTheDay from "./AyahOfTheDay";
 
 export default function HomePage() {
-	const [isPlayingAyah, setIsPlayingAyah] = useState(false);
-
-	const toggleAyahAudio = () => {
-		setIsPlayingAyah(!isPlayingAyah);
-	};
-
 	return (
 		<div>
 			{/* Hero Section */}
@@ -70,44 +64,7 @@ export default function HomePage() {
 
 						{/* Featured Ayah Card */}
 						<div className="col-lg-6">
-							<div className="verse-card p-4 p-md-5 shadow-lg">
-								<div className="d-flex justify-content-between align-items-center mb-4">
-									<span className="text-warning small text-uppercase tracking-wider fw-bold">
-										<i className="bi bi-bookmark-star me-1"></i> Ayah of the Day
-									</span>
-									<span className="badge bg-dark border border-secondary text-secondary">
-										Surah Taha: 114
-									</span>
-								</div>
-
-								{/* Arabic Calligraphy Text */}
-								<p
-									className="font-quranic fs-2 text-end text-light lh-lg mb-4"
-									dir="rtl"
-									style={{ fontFamily: "var(--font-quranic)" }}
-								>
-									رَّبِّ زِدْنِي عِلْمًا
-								</p>
-
-								<blockquote className="blockquote text-light fs-6 fst-italic mb-3 opacity-75">
-									"And say: 'My Lord, increase me in knowledge.'"
-								</blockquote>
-
-								<div className="pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
-									<small className="text-muted">
-										Recitation by Mishary Rashid
-									</small>
-									<button
-										className={`btn btn-sm ${isPlayingAyah ? "btn-warning text-dark" : "btn-outline-warning"} rounded-pill px-3`}
-										onClick={toggleAyahAudio}
-									>
-										<i
-											className={`bi ${isPlayingAyah ? "bi-pause-fill" : "bi-volume-up-fill"} me-1`}
-										></i>
-										{isPlayingAyah ? "Pause" : "Listen"}
-									</button>
-								</div>
-							</div>
+							<AyahOfTheDay />
 						</div>
 					</div>
 				</div>

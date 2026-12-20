@@ -205,6 +205,7 @@ body {
     font-size: 10rem;
     color: rgba(194, 150, 83, 0.05);
     font-family: var(--font-quranic);
+    pointer-events: none; /* it lies over the Listen button */
 }
 
 /* =======================================================
@@ -1326,7 +1327,7 @@ a.book-arrow:hover {
 /* A page is loading, or a jump failed */
 .reader-status {
     position: fixed;
-    bottom: 1.5rem;
+    bottom: calc(1.5rem + var(--player-h));
     left: 50%;
     z-index: 1040;
     transform: translateX(-50%);
@@ -1369,7 +1370,7 @@ a.book-arrow:hover {
 .back-to-top-btn {
     position: fixed;
     right: 1.25rem;
-    bottom: 1.5rem;
+    bottom: calc(1.5rem + var(--player-h));
     z-index: 1030;
     display: inline-grid;
     width: 2.8rem;
@@ -1515,7 +1516,20 @@ a.book-arrow:hover {
     color: var(--desert-muted);
 }
 
-/* Bottom Audio Player Bar */
+/* Bottom Audio Player Bar. It can be open on every page: fixed items add --player-h to their bottom */
+body {
+    --player-h: 0px;
+}
+
+body:has(.audio-player-bar) {
+    --player-h: 72px;
+    padding-bottom: var(--player-h);
+}
+
+.audio-player-title {
+    min-width: 0;
+}
+
 .audio-player-bar {
     position: fixed;
     bottom: 0;
@@ -2778,33 +2792,6 @@ a.book-arrow:hover {
         animation: app-sheet-in 0.22s ease-out;
     }
 
-    .app-sheet-label {
-        color: var(--desert-muted);
-        font-size: 0.8rem;
-        font-weight: 600;
-        margin-bottom: 0.25rem;
-    }
-
-    .app-sheet-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        min-height: 48px;
-        padding: 0 0.9rem;
-        border: 0;
-        border-radius: 12px;
-        background: transparent;
-        color: var(--desert-night);
-        text-align: start;
-    }
-
-    .app-sheet-row.active {
-        background: var(--desert-sand);
-        color: var(--desert-terracotta);
-        font-weight: 700;
-    }
-
     /* Bars that stick below the app bar */
     .sticky-reader-bar,
     .sticky-filter-bar,
@@ -2907,11 +2894,7 @@ a.book-arrow:hover {
 
     .back-to-top-btn {
         right: 1rem;
-        bottom: calc(var(--tab-bar-h) + 1rem);
-    }
-
-    .app-content:has(.audio-player-bar) ~ .back-to-top-btn {
-        bottom: calc(var(--tab-bar-h) + 5.5rem);
+        bottom: calc(var(--tab-bar-h) + 1rem + var(--player-h));
     }
 
     .lms-toast {
@@ -3255,7 +3238,7 @@ a.book-arrow:hover {
     }
 
     .reader-status {
-        bottom: calc(var(--tab-bar-h) + 1rem);
+        bottom: calc(var(--tab-bar-h) + 1rem + var(--player-h));
     }
 
     .hadith-reader .hadith-card {

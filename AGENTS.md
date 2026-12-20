@@ -34,7 +34,8 @@ npm run build                    # writes dist/ (not in git); ask first
 ```
 index.html                         loads Bootstrap, Bootstrap Icons and the fonts from a CDN
 src/app/AppRouter.jsx              all routes
-src/components/                    Layout, Navbar, BottomNav, ListSearch, Footer, BrandLogo, and HomePage
+src/components/                    Layout, Navbar, BottomNav, ListSearch, Footer, BrandLogo, HomePage with
+                                   AyahOfTheDay, and AudioPlayerBar (in Layout, on every page)
 src/components/appNavigation.js    main links, and title and back link of each screen
 src/features/{quran,hadith,courses}/
     pages/                         one file per screen
@@ -43,8 +44,10 @@ src/features/{quran,hadith,courses}/
     services/                      API calls: the only place that uses apiClient
 src/hooks/useScrollToTop.js        scrolls up when the page changes
 src/hooks/useSavedNumber.js        a number remembered in the browser (text sizes)
+src/hooks/useAudioPlayer.js        what that player is doing
 src/services/apiClient.js          the axios instance
 src/services/siteLanguage.js       the language of the visitor
+src/services/audioPlayer.js        the one player of recitations; it goes on when the page changes
 src/services/mockData.js           fixed texts for the track pages
 src/styles/global.css              all styles
 public/manifest.webmanifest, icons/  make the site installable; there is no service worker
@@ -74,7 +77,7 @@ route → page → hook → service → apiClient → API
 
 | URL | Page | Data |
 |---|---|---|
-| `/` | `HomePage` | Fixed text |
+| `/` | `HomePage` | Fixed text; audio of the one verse from `the-quran-project.github.io` |
 | `/quran` | `QuranPage` | API |
 | `/quran/:surahSlug` | `SurahPage` | API, audio from `the-quran-project.github.io` |
 | `/hadith` | `HadithCollectionsPage` | API |
@@ -139,7 +142,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - The navbar is fixed at the top of the page, and the bars below it have their own `top` and `z-index`. On desktop its height is `--nav-h`: use `top: var(--nav-h)` for a bar below it, not a number.
 - **Below 992px the site looks like an app**: an app bar with title and back arrow (`Navbar`), a tab bar (`BottomNav`), no footer and no breadcrumbs. Its styles are the section "APP SHELL", which must stay **last** in `global.css`.
   - On Home the app bar holds only the logo and slogan, and scrolls away with the page (`.navbar-home`); on all other screens it stays.
-  - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
+  - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar, and above the audio player: add `var(--player-h)`, which is 0 while it is closed (also on desktop).
   - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
   - The surah page (`.surah-reader`) and the page of a hadith book (`.hadith-reader`) share `.reader-page`: the reader bar lies over the app bar, right of the back arrow (layer 1061). Both show a small heading in place of the banner, and their text as a list without cards.
