@@ -1299,8 +1299,8 @@ footer a:hover {
     background: var(--desert-sand-card);
     border: 1px solid var(--desert-dune);
     border-radius: 20px;
-    padding: 2rem 1.75rem;
-    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 1rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     position: relative;
 }
@@ -1348,15 +1348,54 @@ footer a:hover {
     }
 }
 
-@media (max-width: 575.98px) {
-    .hadith-card-header {
-        flex-wrap: nowrap !important;
-    }
+.hadith-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
 
-    .hadith-card-header-details {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
+.hadith-card-header-details {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    min-width: 0;
+    font-size: 0.94rem;
+}
+
+/* Grade and volume, with a dot before each */
+.hadith-meta {
+    color: var(--desert-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.hadith-number + .hadith-meta::before,
+.hadith-meta + .hadith-meta::before {
+    margin: 0 0.4rem;
+    color: var(--desert-muted);
+    content: "·";
+}
+
+.hadith-meta.sahih {
+    color: #2E7D32;
+    font-weight: 600;
+}
+
+.hadith-meta.hasan {
+    color: #8C6225;
+    font-weight: 600;
+}
+
+.hadith-meta.weak {
+    color: var(--desert-terracotta);
+    font-weight: 600;
+}
+
+.hadith-narrator {
+    margin-bottom: 0.75rem;
 }
 
 /* Chain of Narrators (Isnad) Styling */
@@ -1371,18 +1410,6 @@ footer a:hover {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-}
-
-/* Grade Badge */
-.grade-badge-sahih {
-    background: rgba(46, 125, 50, 0.12);
-    color: #2E7D32;
-    border: 1px solid rgba(46, 125, 50, 0.3);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 0.3rem 0.75rem;
-    border-radius: 8px;
 }
 
 /* Arabic Hadith Text */
@@ -1409,8 +1436,15 @@ footer a:hover {
     color: var(--desert-muted);
     background: transparent;
     border: none;
-    font-size: 1.1rem;
-    padding: 0.35rem 0.65rem;
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    /* The icon, not its box, ends where the text ends */
+    margin: -0.25rem -0.5rem -0.25rem 0;
+    place-items: center;
+    padding: 0;
+    font-size: 0.95rem;
     border-radius: 8px;
     transition: all 0.2s ease;
 }
@@ -3152,16 +3186,11 @@ footer a:hover {
         background: var(--desert-sand-card);
     }
 
-    .hadith-reader .hadith-card-header {
-        margin-bottom: 0.5rem !important;
-        padding-bottom: 0 !important;
-        border: 0 !important;
-    }
-
+    /* Large enough for a finger, without making the line taller */
     .hadith-reader .hadith-action-btn {
-        flex-shrink: 0;
-        min-width: 44px;
-        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        margin: -0.65rem -0.85rem -0.65rem 0;
     }
 
     .hadith-reader .bab-header-card {

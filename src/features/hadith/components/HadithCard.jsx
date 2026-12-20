@@ -1,6 +1,19 @@
 import { useRef, useState } from "react";
 import useMachineTranslation from "../hooks/useMachineTranslation";
 
+/**
+ * Colour of a grading. The first grading word decides, because notes may follow it:
+ * "Hasan because of corroborating evidence; this isnad is da'eef".
+ */
+const getGradeTone = (grade) => {
+	const plain = grade.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+	const word = plain.match(
+		/sahih|hasan|[dz]a.?(?:if|eef)|weak|maw?du|maudu|fabricat|munkar/,
+	)?.[0];
+	if (!word) return "";
+	return word === "sahih" || word === "hasan" ? word : "weak";
+};
+
 /** One hadith, with its own heading when the source gives it one. */
 export default function HadithCard({
 	hadith,
@@ -63,18 +76,20 @@ export default function HadithCard({
 			<article
 				className={`hadith-card shadow-sm ${isHighlighted ? "highlighted" : ""}`}
 			>
-				<div className="hadith-card-header d-flex align-items-center justify-content-between border-bottom pb-2 mb-4 gap-2">
-					<div className="hadith-card-header-details d-flex align-items-center gap-2 flex-wrap">
+				<div className="hadith-card-header">
+					<div className="hadith-card-header-details">
 						{hadith.number && (
 							<span className="hadith-number">Hadith {hadith.number}</span>
 						)}
 						{hadith.grade && (
-							<span className="grade-badge-sahih text-capitalize">
+							<span
+								className={`hadith-meta ${getGradeTone(hadith.grade)}`}
+							>
 								{hadith.grade}
 							</span>
 						)}
 						{hadith.volume && (
-							<span className="small text-muted">Vol. {hadith.volume}</span>
+							<span className="hadith-meta">Vol. {hadith.volume}</span>
 						)}
 					</div>
 					<button
@@ -90,7 +105,7 @@ export default function HadithCard({
 				</div>
 
 				{showTranslation && narrator && (
-					<div className="mb-3">
+					<div className="hadith-narrator">
 						<span
 							className="isnad-pill"
 							style={{ fontSize: `${translationSize * 0.9}px` }}
@@ -103,7 +118,7 @@ export default function HadithCard({
 
 				<div className={isSplit ? "row g-4 align-items-start" : ""}>
 					{hadith.text && (
-						<div className={isSplit ? "col-md-6 order-md-2" : "mb-4"}>
+						<div className={isSplit ? "col-md-6 order-md-2" : "mb-2"}>
 							<div
 								className="hadith-arabic-text"
 								dir="rtl"
