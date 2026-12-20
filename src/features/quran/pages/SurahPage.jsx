@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { useAudioPlayer, useAudioProgress } from "../../../hooks/useAudioPlayer";
 import useSavedNumber from "../../../hooks/useSavedNumber";
 import { play, togglePlay } from "../../../services/audioPlayer";
@@ -8,6 +8,7 @@ import { useQuranVerses, useMinimalChapters } from "../hooks/useQuran";
 export default function SurahPage() {
 	const { surahSlug } = useParams();
 	const navigate = useNavigate();
+	const location = useLocation();
 	const { chapters, loading: chaptersLoading } = useMinimalChapters();
 
 	const {
@@ -44,14 +45,30 @@ export default function SurahPage() {
 		track?.path === surahPath ? `${track.chapterId}:${track.verse}` : null;
 	const isAudioPlaying = Boolean(activePlayingVerse) && isPlayerPlaying;
 
-	// Load on until the playing verse is there
+	// The verse that a link asked for, such as the sources of a lesson
+	const startVerse = location.state?.verseNumber;
+	const isStartVerseMissing =
+		startVerse && !verses.some((v) => v.number_in_chapter === startVerse);
+
+	// Load on until the playing verse, or the one of the link, is there
 	const isPlayingVerseMissing =
 		activePlayingVerse && !verses.some((v) => v.verseKey === activePlayingVerse);
 	const canLoadMore =
-		apiChapter?.slug === surahSlug && nextCursor && !versesLoading && !loadingMore;
+		apiChapter?.slug === surahSlug && nextCursor && !versesLoading && !loadingMore && !error;
 	useEffect(() => {
-		if (isPlayingVerseMissing && canLoadMore) loadMore();
-	}, [isPlayingVerseMissing, canLoadMore, loadMore]);
+		if ((isPlayingVerseMissing || isStartVerseMissing) && canLoadMore) loadMore();
+	}, [isPlayingVerseMissing, isStartVerseMissing, canLoadMore, loadMore]);
+
+	// Go to the verse of the link, once
+	const startKeyRef = useRef(null);
+	useEffect(() => {
+		if (!startVerse || startKeyRef.current === location.key) return;
+		const idx = verses.findIndex((v) => v.number_in_chapter === startVerse);
+		const el = document.getElementById(`v${idx + 1}`);
+		if (!el) return; // not loaded yet
+		startKeyRef.current = location.key;
+		el.scrollIntoView({ behavior: "instant", block: "center" });
+	});
 
 	// Scroll to each verse once when it starts to play, not again when more verses load
 	const scrolledToRef = useRef(null);

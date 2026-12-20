@@ -109,13 +109,15 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `findHadith(collection, number, bookSlug)` | `/hadith/collections/{type}/{slug}/hadiths/{number}?book=…`: from any book of the collection |
 | `getCourses({cursor, translation, search, type})` | `/courses` |
 | `getCourseDetails(slug)` | `/courses/{slug}` |
-| `getLessonDetails(slug)` | `/lessons/{slug}` |
+| `getLessonDetails(slug)` | `/lessons/{slug}`: text, key points, references and quiz questions |
 
 - **Paging is by cursor.** Pass `meta.next_cursor` as `cursor`. There is no page number and no total. Pages load more on scroll. When you add a batch, drop items whose `id` is already there.
 - A filter in the browser sees only what is loaded so far. Filter through the API where it has a parameter, as `QuranPage` does (with a 300 ms pause while typing). `CoursesPage` filters in the browser. So do the lists of hadith collections and books, which load everything first.
 - **Lists nest differently**: `data` for Quran chapters, hadith books and courses; `chapters.data` for hadith chapters; `verses.data` for verses and hadiths. Hadiths and verses also bring `book` and `chapter`. A single hadith is an array with one item.
 - **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404.
 - With `minimal=1` the name is in `title` and `translation` instead of `translations`.
+- A link can open a page at one place, through the state of the router: `{ verseNumber }` for `/quran/:surahSlug`, `{ hadithId }` for `/hadith/:bookSlug`. The page loads on until it is there. The sources of a lesson do this.
+- `translations` of a lesson reference is a list: `{lang, title, text}`.
 - The slug of a hadith book is `{type}-{collection}-{number}`, such as `sunnah-bukhari-1`. `getScreen()` reads the collection from it for the back arrow.
 - The order on the site is collection → book → hadiths. Chapters are only headings inside the list of a book, because most hold one or two hadiths and many books have none. `useBookHadiths().loadUntil(test)` loads on until a hadith is there, for jumps to a chapter or number.
 - `hadithApi.js` turns answers into simple objects (`number`, `chapterId`, `translation`), as `quranApi.js` does. Add a new field there.
@@ -145,7 +147,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - **Below 992px the site looks like an app**: an app bar with title and back arrow (`Navbar`), a tab bar (`BottomNav`), no footer and no breadcrumbs. Its styles are the section "APP SHELL", which must stay **last** in `global.css`.
   - On Home the app bar holds only the logo and slogan, and scrolls away with the page (`.navbar-home`); on all other screens it stays.
   - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar, and above the audio player: add `var(--player-h)`, which is 0 while it is closed (also on desktop).
-  - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
+  - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065.
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
   - The surah page (`.surah-reader`) and the page of a hadith book (`.hadith-reader`) share `.reader-page`: the reader bar lies over the app bar, right of the back arrow (layer 1061). Both show a small heading in place of the banner, and their text as a list without cards.
   - The Quran, Hadees and Courses lists have their search (`ListSearch`) over the app bar, right of the title (layer 1061), and their filters in a sticky bar, `app-list-bar`. Their banner and its search field show on desktop only, with the same state.
@@ -160,7 +162,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `completed_lessons_{courseId}` | Array of lesson slugs |
 | `saved_notes_{courseId}` | Array of `{id, lessonSlug, lessonTitle, text, time}` |
 
-`courseId` is the slug of the course. Nothing is sent to a server. Visitors have data under these names: do not rename or reshape them without reading the old form.
+`courseId` is the slug of the course; read and save both through `progress.js` in `src/features/courses/services/`. Nothing is sent to a server. Visitors have data under these names: do not rename or reshape them without reading the old form.
 
 ## 10. Looks real, but is not
 
@@ -168,9 +170,6 @@ Do not build on these as if they worked, and do not describe them as finished.
 
 | Screen | What it really does |
 |---|---|
-| AI tutor (`LearningPage`) | Fixed answers after a short wait. No AI, no request |
-| Quiz (`LearningPage`) | Made from the key notes. The first option is always the right one |
-| Lesson audio (`LearningPage`) | A short beep and a message |
 | Bookmarks (Quran) | Lost when the page is left |
 | Tafsir (`SurahPage`) | The API has none: a "coming soon" text under the heading "Tafsir Ibn Kathir". The button is switched off in the code |
 | Donations (navbar) | No payment and no `/donate` page. The course page has no donation box until there is one |
@@ -218,6 +217,6 @@ Do not fix these silently: ask the owner first.
 - `LearningPage` opens a lesson by its slug alone. Slugs are unique only inside a chapter, so a repeated one can show the lesson of another course.
 
 **Code**
-- `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML; the API cleans both (`CleanHtml`). The tutor chat does the same with what the visitor types, without cleaning. Never use it for other input.
+- `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML; the API cleans both (`CleanHtml`). Never use it for other input.
 - Repeated code: choosing a translation, loading more on scroll, the language listener.
 - Unused: `fetchMockData` in `apiClient.js`, `coursesCatalog` and `courseModules` in `mockData.js`. `README.md` is the text of the Vite template.

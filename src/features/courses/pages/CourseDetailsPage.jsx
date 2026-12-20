@@ -4,16 +4,7 @@ import CourseChapters from "../components/CourseChapters";
 import ShareCourse from "../components/ShareCourse";
 import { countOf } from "../services/countOf";
 import { getCourseDetails } from "../services/coursesApi";
-
-/** Slugs of the lessons that the visitor marked as completed on the lesson page. */
-const getCompletedLessons = (courseId) => {
-	try {
-		const saved = JSON.parse(localStorage.getItem(`completed_lessons_${courseId}`));
-		return Array.isArray(saved) ? saved : [];
-	} catch {
-		return [];
-	}
-};
+import { getCompletedLessons } from "../services/progress";
 
 export default function CourseDetailsPage() {
 	const { courseId } = useParams();

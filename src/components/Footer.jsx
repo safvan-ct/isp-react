@@ -72,11 +72,12 @@ export default function Footer() {
 					}}
 				>
 					<div
-						className="px-3 py-1 text-muted border-bottom border-secondary mb-1 text-nowrap"
+						className="px-3 py-1 border-bottom border-secondary mb-1 text-nowrap"
 						style={{
 							fontSize: "0.68rem",
 							textTransform: "uppercase",
 							letterSpacing: "0.5px",
+							color: "var(--desert-dune)",
 						}}
 					>
 						Site Language

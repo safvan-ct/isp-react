@@ -1565,20 +1565,45 @@ body:has(.audio-player-bar) {
    LMS LEARNING PAGE-SPECIFIC STYLES (Fully Responsive)
    ======================================================= */
 .lms-sub-bar {
-    background-color: #FFFFFF;
-    border-bottom: 1px solid var(--desert-dune);
-    padding: 0.65rem 1rem;
     position: sticky;
     top: var(--nav-h);
     z-index: 1020;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    border-bottom: 1px solid var(--desert-dune);
+    background: var(--desert-sand-card);
 }
 
-@media (max-width: 991.98px) {
-    .lms-sub-bar {
-        top: 60px;
-        padding: 0.5rem 0.75rem;
-    }
+.lms-sub-bar > .container {
+    min-height: 56px;
+}
+
+.lms-course-link {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--desert-night);
+    font-weight: 700;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lms-course-link:hover {
+    color: var(--desert-terracotta);
+}
+
+.lms-sub-bar .course-progress {
+    flex-shrink: 0;
+}
+
+.lms-sub-bar progress {
+    width: 140px;
+    background: var(--desert-dune);
+}
+
+.lms-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
 }
 
 /* Sidebar Drawer - Responsive */
@@ -1592,8 +1617,8 @@ body:has(.audio-player-bar) {
     border-radius: 1.25rem;
     padding: 1.25rem;
     position: sticky;
-    top: calc(var(--nav-h) + 57px);
-    max-height: calc(100vh - var(--nav-h) - 67px);
+    top: calc(var(--nav-h) + 57px + 1rem);
+    max-height: calc(100vh - var(--nav-h) - 57px - 2rem - var(--player-h));
     overflow-y: auto;
     overflow-x: hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
@@ -1656,156 +1681,282 @@ body:has(.audio-player-bar) {
     border-radius: 9999px;
 }
 
-.lms-nav-item {
-    width: 100%;
-    text-align: left;
-    padding: 0.75rem 0.85rem;
-    border-radius: 0.85rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid transparent;
-    color: var(--desert-night);
+.lms-chapter {
+    margin-bottom: 1rem;
+}
+
+.lms-chapter h2 {
     margin-bottom: 0.35rem;
-}
-
-.lms-nav-item:hover {
-    background-color: rgba(247, 243, 235, 0.8);
-    color: var(--desert-night);
-    border-color: rgba(194, 150, 83, 0.2);
-}
-
-.lms-nav-item.active {
-    background-color: var(--desert-sand);
-    border-color: var(--desert-gold);
-    box-shadow: 0 2px 8px rgba(194, 150, 83, 0.12);
-}
-
-.lms-meta-card {
-    padding: 1.1rem;
-    border-radius: 1rem;
-    background: linear-gradient(135deg, rgba(245, 238, 226, 0.95) 0%, rgba(237, 225, 206, 0.7) 100%);
-    border: 1px solid rgba(194, 150, 83, 0.35);
-    margin-bottom: 1.25rem;
-}
-
-.lms-spotlight-card {
-    margin-top: 1.5rem;
-    padding: 1.1rem;
-    border-radius: 1rem;
-    background-color: var(--desert-sand);
-    border: 1px solid var(--desert-dune);
-}
-
-.lms-hero-card {
-    background: #FFFFFF;
-    border: 1px solid var(--desert-dune);
-    border-radius: 1.5rem;
-    padding: 2rem 2.25rem;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-}
-
-@media (max-width: 768px) {
-    .lms-hero-card {
-        border-radius: 1.1rem;
-        padding: 1.25rem 1.1rem;
-    }
-}
-
-.lms-watermark {
-    font-family: var(--font-quranic);
-    position: absolute;
-    right: 15px;
-    top: 5px;
-    font-size: 7.5rem;
-    opacity: 0.04;
-    color: var(--desert-night);
-    pointer-events: none;
-    line-height: 1;
-    user-select: none;
-}
-
-@media (max-width: 768px) {
-    .lms-watermark {
-        font-size: 4.5rem;
-        right: 5px;
-        top: 0;
-        opacity: 0.03;
-    }
-}
-
-/* Tabs Bar with smooth horizontal touch scrolling */
-.lms-tabs-container {
-    display: flex;
-    gap: 0.5rem;
-    border-bottom: 1px solid var(--desert-dune);
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 2px;
-    margin-top: 1.5rem;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-}
-.lms-tabs-container::-webkit-scrollbar {
-    display: none;
-}
-
-.lms-tab-btn {
-    padding: 0.65rem 0.75rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    border: none;
-    background: none;
-    color: var(--desert-muted);
-    border-bottom: 2.5px solid transparent;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    white-space: nowrap;
-    transition: all 0.2s ease;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.lms-tab-btn:hover {
-    color: var(--desert-night);
-}
-
-.lms-tab-btn.active {
-    color: var(--desert-terracotta);
-    border-bottom-color: var(--desert-terracotta);
+    font-size: 0.9rem;
     font-weight: 700;
 }
 
-.lms-audio-bar {
-    padding: 0.85rem 1.1rem;
-    border-radius: 1rem;
-    background-color: var(--desert-sand);
-    border: 1px solid var(--desert-dune);
+.lms-chapter > small {
+    color: var(--desert-muted);
+}
+
+.lms-nav-item {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    margin-top: 1.25rem;
-    margin-bottom: 1.25rem;
+    gap: 0.65rem;
+    padding: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--desert-night);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    text-decoration: none;
 }
 
-.lms-card {
-    background: #FFFFFF;
+.lms-nav-item:hover {
+    background: var(--desert-sand);
+}
+
+.lms-nav-item.active {
+    border-color: var(--desert-gold);
+    background: var(--desert-sand);
+    font-weight: 700;
+}
+
+.lms-reset,
+.lesson-finished button {
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--desert-terracotta);
+    font-size: 0.85rem;
+    text-decoration: underline;
+}
+
+/* Text of a lesson, and its cards */
+.lesson-page {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lesson-page .detail-card {
+    margin-bottom: 1rem;
+}
+
+.lesson-position {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+    color: var(--desert-gold);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.lesson-text {
+    line-height: 1.75;
+    overflow-wrap: break-word;
+}
+
+.lesson-text > :last-child {
+    margin-bottom: 0;
+}
+
+.lesson-text :is(h1, h2, h3, h4, h5, h6) {
+    margin: 1.5rem 0 0.5rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--desert-terracotta);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.lesson-text > :first-child {
+    margin-top: 0;
+}
+
+.lesson-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.lesson-card-title .course-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+}
+
+.lesson-card-title h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.lesson-card-title small {
+    margin-left: auto;
+    color: var(--desert-muted);
+}
+
+/* Two columns where there is room, else one */
+.lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 0.75rem;
+}
+
+.lesson-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lesson-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border-radius: 12px;
+    background: var(--desert-sand);
+}
+
+.lesson-source {
+    padding: 1rem;
+    border-left: 4px solid var(--desert-gold);
+    border-radius: 12px;
+    background: var(--desert-sand);
+}
+
+.lesson-source h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.lesson-source p {
+    margin-bottom: 0.75rem;
+}
+
+.lesson-source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0.25rem 0.85rem;
     border: 1px solid var(--desert-dune);
-    border-radius: 1.5rem;
-    padding: 2rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    border-radius: 999px;
+    background: var(--desert-sand-card);
+    color: var(--desert-terracotta);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
 }
 
-@media (max-width: 768px) {
-    .lms-card {
-        border-radius: 1.1rem;
-        padding: 1.25rem 1rem;
-    }
+a.lesson-source-link:hover {
+    border-color: var(--desert-terracotta);
+}
+
+.lesson-question {
+    margin-bottom: 1.5rem;
+}
+
+.lesson-question legend {
+    margin-bottom: 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.lesson-option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--desert-dune);
+    border-radius: 10px;
+    background: var(--desert-sand);
+    color: var(--desert-night);
+    text-align: left;
+}
+
+.lesson-option:enabled:hover {
+    border-color: var(--desert-terracotta);
+}
+
+.lesson-option.right {
+    border-color: #2e7d32;
+    background: rgba(46, 125, 50, 0.12);
+}
+
+.lesson-option.wrong {
+    border-color: #c62828;
+    background: rgba(198, 40, 40, 0.1);
+}
+
+.lesson-option.right .bi,
+.lesson-finished .bi {
+    color: #2e7d32;
+}
+
+.lesson-option.wrong .bi {
+    color: #c62828;
+}
+
+.lesson-answer {
+    margin: 0.6rem 0 0;
+    font-size: 0.95rem;
+}
+
+.lesson-note {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: var(--desert-sand);
+}
+
+.lesson-note p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.lesson-note small {
+    color: var(--desert-muted);
+}
+
+.lesson-note button {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--desert-muted);
+}
+
+.lesson-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.lesson-actions .btn {
+    padding: 0.7rem 1.25rem;
+}
+
+.lesson-actions .btn-desert-primary {
+    margin-left: auto;
+}
+
+.lesson-finished {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
 }
 
 /* Curriculum Accordion Sidebar */
@@ -2882,10 +3033,6 @@ body:has(.audio-player-bar) {
         bottom: calc(var(--tab-bar-h) + 1rem + var(--player-h));
     }
 
-    .lms-toast {
-        bottom: var(--tab-bar-h) !important;
-    }
-
     /* Compact content */
     .app-content .breadcrumb {
         display: none;
@@ -3059,8 +3206,12 @@ body:has(.audio-player-bar) {
     }
 
     /* Lesson page */
-    .lms-title-wrap {
-        min-width: 0;
+    .lms-layout {
+        padding-block: 1rem;
+    }
+
+    .lesson-actions .btn-desert-primary {
+        flex: 1 1 auto;
     }
 
     .lms-sub-bar .btn {
@@ -3085,19 +3236,6 @@ body:has(.audio-player-bar) {
 
     .lms-sidebar-backdrop {
         z-index: 1062;
-    }
-
-    .lms-tab-btn {
-        min-height: 44px;
-    }
-
-    .lms-lesson-actions {
-        flex-direction: row !important;
-        gap: 0.5rem !important;
-    }
-
-    .lms-lesson-actions > * {
-        min-height: 48px;
     }
 
     /* Surah and hadith page: one bar, and the text as a continuous list */
@@ -3383,27 +3521,6 @@ body:has(.audio-player-bar) {
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .lms-title-icon {
-        display: none !important;
-    }
-
-    /* Previous and next show only their arrow */
-    .lms-lesson-actions .lms-action-label {
-        display: none;
-    }
-
-    .lms-lesson-actions > :not(:nth-child(2)) {
-        width: 52px !important;
-        flex-shrink: 0;
-        padding-inline: 0 !important;
-    }
-
-    .lms-lesson-actions > :nth-child(2) {
-        padding-inline: 1rem !important;
     }
 }
 
