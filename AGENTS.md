@@ -113,7 +113,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - The slug of a hadith book is `{type}-{collection}-{number}`, such as `sunnah-bukhari-1`. `getScreen()` reads the collection from it for the back arrow.
 - The order on the site is collection → book → hadiths. Chapters are only headings inside the list of a book, because most hold one or two hadiths and many books have none. `useBookHadiths().loadUntil(test)` loads on until a hadith is there, for jumps to a chapter or number.
 - `hadithApi.js` turns answers into simple objects (`number`, `chapterId`, `translation`), as `quranApi.js` does. Add a new field there.
-- `narrator` of a hadith is filled only where the source has it as a field, mainly HadithAPI. For Sunnah.com the narrator is part of the text. It is a phrase ("It was narrated from ... that:"), not a name.
+- `narrator` of a hadith is filled only where the source has it as a field, mainly HadithAPI. For Sunnah.com it is the opening phrase of the English text: `splitNarrator.js` takes it out where that is clear, and leaves the text whole where it is not. It is a phrase ("It was narrated from ... that:"), not a name.
 - `hadith_number` and `chapter_number` are **text** (`8 a`, `5B`), can repeat in a book, and `hadith_number` can be null. Use `id` as React key and `slug` in links. Never do arithmetic with them.
 - `status` of a hadith is its grading, such as "Sahih".
 - A "module" of a course is a chapter, with `lessons` in it.

@@ -1,5 +1,6 @@
 import apiClient from '../../../services/apiClient';
 import { getSiteLanguage } from '../../../services/siteLanguage';
+import { splitNarrator } from './splitNarrator';
 
 /** All pages of a list, so that search and counts in the browser are complete. */
 const getAllPages = async (url, params = {}) => {
@@ -43,6 +44,11 @@ const cleanNarrator = (text) => {
 
 const toHadith = (item) => {
   const translation = pickTranslation(item.translations);
+  const { narrator, text } =
+    translation?.lang === 'en' && !translation.narrator && translation.text
+      ? splitNarrator(translation.text)
+      : { narrator: translation?.narrator, text: translation?.text };
+
   return {
     id: item.id,
     chapterId: item.hadith_chapter_id,
@@ -52,9 +58,9 @@ const toHadith = (item) => {
     grade: translation?.status || item.status || '',
     heading: item.heading || '',
     text: item.text || '',
-    narrator: cleanNarrator(translation?.narrator),
+    narrator: cleanNarrator(narrator),
     translatedHeading: translation?.heading || '',
-    translation: translation?.text || '',
+    translation: text || '',
   };
 };
 
