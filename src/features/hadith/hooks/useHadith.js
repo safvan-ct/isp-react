@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getHadithBooks, getHadithChapters, getHadiths, getHadithByNumber, getHadithChaptersMinimal } from '../services/hadithApi';
+import { getHadithCollections, getHadithBooks, getHadithChapters, getHadiths, getHadithByNumber, getHadithChaptersMinimal } from '../services/hadithApi';
 import { getSiteLanguage } from '../../../services/siteLanguage';
 
 function useSiteLang() {
@@ -12,51 +12,47 @@ function useSiteLang() {
   return lang;
 }
 
-export function useHadithBooks() {
-  const siteLang = useSiteLang();
-  const [books, setBooks] = useState([]);
+export function useHadithCollections() {
+  const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [nextCursor, setNextCursor] = useState(null);
   const [error, setError] = useState(null);
 
-  const fetchBooks = async (cursor = null) => {
-    try {
-      if (cursor) {
-        setLoadingMore(true);
-      } else {
-        setLoading(true);
-      }
-      const response = await getHadithBooks(cursor);
-      
-      setBooks((prev) => {
-        if (!cursor) return response.data || [];
-        const existingIds = new Set(prev.map((b) => b.id));
-        const newBooks = (response.data || []).filter((b) => !existingIds.has(b.id));
-        return [...prev, ...newBooks];
-      });
-      setNextCursor(response.meta?.next_cursor || null);
-      setError(null);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  };
+  useEffect(() => {
+    let ignore = false;
+    getHadithCollections()
+      .then((items) => !ignore && setCollections(items))
+      .catch((err) => !ignore && setError(err))
+      .finally(() => !ignore && setLoading(false));
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  return { collections, loading, error };
+}
+
+/** One collection with its books. `collection` is null when there is none with this address. */
+export function useHadithCollectionBooks(type, collectionSlug) {
+  const key = `${type}/${collectionSlug}`;
+  const [result, setResult] = useState({ key: null, collection: null, books: [], error: null });
 
   useEffect(() => {
-    setBooks([]);
-    fetchBooks();
-  }, [siteLang]);
+    let ignore = false;
+    const show = (data) => {
+      if (!ignore) setResult({ key, collection: null, books: [], error: null, ...data });
+    };
+    Promise.all([getHadithCollections(type), getHadithBooks(type, collectionSlug)])
+      .then(([collections, books]) =>
+        show({ collection: collections.find((c) => c.slug === collectionSlug) || null, books })
+      )
+      .catch((error) => show({ error }));
+    return () => {
+      ignore = true;
+    };
+  }, [key, type, collectionSlug]);
 
-  const loadMore = () => {
-    if (nextCursor && !loading && !loadingMore) {
-      fetchBooks(nextCursor);
-    }
-  };
-
-  return { books, loading, loadingMore, nextCursor, loadMore, error };
+  // An answer for another collection does not count
+  return { ...result, loading: result.key !== key };
 }
 
 export function useHadithChapters(bookSlug) {

@@ -3,6 +3,7 @@ import Layout from '../components/Layout';
 import HomePage from '../components/HomePage';
 import QuranPage from '../features/quran/pages/QuranPage';
 import SurahPage from '../features/quran/pages/SurahPage';
+import HadithCollectionsPage from '../features/hadith/pages/HadithCollectionsPage';
 import HadithBooksPage from '../features/hadith/pages/HadithBooksPage';
 import HadithChaptersPage from '../features/hadith/pages/HadithChaptersPage';
 import HadithDetailPage from '../features/hadith/pages/HadithDetailPage';
@@ -30,6 +31,10 @@ export const router = createBrowserRouter([
       },
       {
         path: 'hadith',
+        element: <HadithCollectionsPage />,
+      },
+      {
+        path: 'hadith/collection/:type/:collectionSlug',
         element: <HadithBooksPage />,
       },
       {

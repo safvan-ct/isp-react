@@ -273,9 +273,19 @@ export default function HadithChaptersPage() {
 						</li>
 						<li className="breadcrumb-item">
 							<Link to="/hadith" className="text-decoration-none">
-								Hadith Library
+								Hadith Collections
 							</Link>
 						</li>
+						{book.collection && (
+							<li className="breadcrumb-item">
+								<Link
+									to={`/hadith/collection/${book.collection.type}/${book.collection.slug}`}
+									className="text-decoration-none"
+								>
+									{book.collection.name}
+								</Link>
+							</li>
+						)}
 						<li className="breadcrumb-item active" aria-current="page">
 							{bookName}
 						</li>

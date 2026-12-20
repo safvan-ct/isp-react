@@ -4,8 +4,10 @@ import { useRef } from "react";
  * Search field of a list on phones and tablets, shown in the app bar next to the title.
  * Place it outside the sticky filter bar, or that bar traps it in its own layer.
  * On desktop each list has its own field in the banner or filter bar.
+ *
+ * @param {boolean} [withBack] The app bar has a back arrow, so there is less room
  */
-export default function ListSearch({ value, onChange, placeholder, label }) {
+export default function ListSearch({ value, onChange, placeholder, label, withBack = false }) {
 	const inputRef = useRef(null);
 
 	const clear = () => {
@@ -14,7 +16,7 @@ export default function ListSearch({ value, onChange, placeholder, label }) {
 	};
 
 	return (
-		<div className="app-search d-lg-none">
+		<div className={`app-search d-lg-none ${withBack ? "app-search-with-back" : ""}`}>
 			<i className="bi bi-search" aria-hidden="true"></i>
 			<input
 				ref={inputRef}

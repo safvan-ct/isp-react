@@ -1,13 +1,68 @@
 import apiClient from '../../../services/apiClient';
+import { getSiteLanguage } from '../../../services/siteLanguage';
+
+/** All pages of a list, so that search and counts in the browser are complete. */
+const getAllPages = async (url, params = {}) => {
+  const items = [];
+  let cursor = null;
+  do {
+    const response = await apiClient.get(url, {
+      params: { ...params, per_page: 100, ...(cursor && { cursor }) },
+    });
+    items.push(...(response.data.data || []));
+    cursor = response.data.meta?.next_cursor || null;
+  } while (cursor);
+  return items;
+};
+
+/** The language of the visitor, English, or the first one. */
+const pickTranslation = (translations = []) =>
+  translations.find((t) => t.lang === getSiteLanguage()) ||
+  translations.find((t) => t.lang === 'en') ||
+  translations[0];
 
 /**
- * Service to retrieve Hadith (Maktaba) collections from the backend.
+ * Collections that have books here, such as Sahih al-Bukhari.
+ * The same slug can exist in two types (sources), so a collection is known by type and slug.
  */
-export const getHadithBooks = async (cursor = null) => {
+export const getHadithCollections = async (type = null) => {
   try {
-    const params = cursor ? { cursor } : {};
-    const response = await apiClient.get('/hadith/books', { params });
-    return response.data;
+    const items = await getAllPages('/hadith/collections', type ? { type } : {});
+    return items
+      .filter((item) => item.book_count > 0)
+      .map((item) => {
+        const translation = pickTranslation(item.translations);
+        return {
+          id: item.id,
+          type: item.type,
+          slug: item.slug,
+          name: translation?.name || item.name,
+          originalName: item.name,
+          writer: translation?.writer || item.writer || '',
+          description: translation?.description || '',
+          bookCount: item.book_count,
+          hadithCount: item.available_hadith || item.total_hadith || 0,
+        };
+      });
+  } catch (error) {
+    console.error('Error fetching Hadith collections:', error);
+    throw error;
+  }
+};
+
+/** All books of one collection, such as "Revelation" in Sahih al-Bukhari. */
+export const getHadithBooks = async (type, collectionSlug) => {
+  try {
+    const items = await getAllPages('/hadith/books', { type, collection: collectionSlug });
+    return items.map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      number: item.number || '',
+      name: pickTranslation(item.translations)?.name || item.name,
+      originalName: item.name,
+      chapterCount: item.chapter_count || 0,
+      hadithCount: item.hadith_count || 0,
+    }));
   } catch (error) {
     console.error('Error fetching Hadith books:', error);
     throw error;

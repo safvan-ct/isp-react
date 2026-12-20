@@ -861,6 +861,87 @@ footer a:hover {
     color: var(--desert-terracotta);
 }
 
+/* Lists of hadith collections and books */
+.hadith-list-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    height: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--desert-dune);
+    border-radius: 16px;
+    background: var(--desert-sand-card);
+    color: var(--desert-night);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hadith-list-card:hover {
+    border-color: var(--desert-gold);
+    color: var(--desert-night);
+}
+
+.hadith-list-card:active {
+    background: var(--desert-dune);
+}
+
+.hadith-list-card > .bi-chevron-right {
+    flex-shrink: 0;
+    color: var(--desert-muted);
+    font-size: 0.85rem;
+}
+
+.hadith-list-emblem {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(194, 150, 83, 0.12);
+    color: var(--desert-terracotta);
+    font-weight: 700;
+}
+
+.hadith-list-emblem .bi {
+    font-size: 1.2rem;
+}
+
+.hadith-list-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.hadith-list-title {
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.hadith-list-subtitle,
+.hadith-list-info {
+    color: var(--desert-muted);
+    font-size: 0.8rem;
+}
+
+.hadith-list-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.15rem 0.5rem;
+    margin-top: 0.15rem;
+}
+
+.hadith-list-source {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--desert-dune);
+    border-radius: 20px;
+    font-size: 0.7rem;
+}
+
 /* Daily Hadith Feature Card */
 .hadith-spotlight-card {
     background: var(--desert-sand-card);
@@ -2861,6 +2942,10 @@ footer a:hover {
         border-radius: 20px;
         background: var(--desert-sand-card);
         color: var(--desert-muted);
+    }
+
+    .app-search-with-back {
+        width: min(360px, calc(100vw - 10rem));
     }
 
     .app-search:focus-within {

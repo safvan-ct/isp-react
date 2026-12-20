@@ -16,6 +16,16 @@ export const isLinkActive = (path, pathname) => {
 };
 
 /**
+ * The collection page of a hadith book. The CMS builds the slug of a book as
+ * {type}-{collection}-{number}, such as "sunnah-bukhari-1". Any other slug gives the list of collections.
+ */
+const getBookParent = (bookSlug) => {
+	const [, type, collection] =
+		bookSlug.match(/^(sunnah|hadith|other)-(.+)-[^-]+$/) || [];
+	return type ? `/hadith/collection/${type}/${collection}` : "/hadith";
+};
+
+/**
  * Title and parent page for the app bar on phones and tablets.
  * Keep in step with the routes in AppRouter.jsx.
  *
@@ -29,8 +39,9 @@ export const getScreen = (pathname) => {
 		case "quran":
 			return { title: "Quran", backTo: first ? "/quran" : null };
 		case "hadith":
+			if (first === "collection") return { title: "Hadees", backTo: "/hadith" };
 			if (second) return { title: "Hadees", backTo: `/hadith/${first}` };
-			return { title: "Hadees", backTo: first ? "/hadith" : null };
+			return { title: "Hadees", backTo: first ? getBookParent(first) : null };
 		case "courses":
 			return { title: "Courses", backTo: first ? "/courses" : null };
 		case "course":

@@ -38,6 +38,7 @@ src/components/                    Layout, Navbar, BottomNav, ListSearch, Footer
 src/components/appNavigation.js    main links, and title and back link of each screen
 src/features/{quran,hadith,courses}/
     pages/                         one file per screen
+    components/                    parts shared by the pages of one area (Hadith only)
     hooks/                         loading state and paging (Quran and Hadith only)
     services/                      API calls: the only place that uses apiClient
 src/hooks/useScrollToTop.js        scrolls up when the page changes
@@ -75,7 +76,8 @@ route → page → hook → service → apiClient → API
 | `/` | `HomePage` | Fixed text |
 | `/quran` | `QuranPage` | API |
 | `/quran/:surahSlug` | `SurahPage` | API, audio from `the-quran-project.github.io` |
-| `/hadith` | `HadithBooksPage` | API |
+| `/hadith` | `HadithCollectionsPage` | API |
+| `/hadith/collection/:type/:collectionSlug` | `HadithBooksPage`: the books of one collection | API; the same slug can exist in two types |
 | `/hadith/:bookId` | `HadithChaptersPage` | API; `bookId` is the **slug** of the book |
 | `/hadith/:bookSlug/:chapterSlug` | `HadithDetailPage` | API |
 | `/courses` | `CoursesPage` | API |
@@ -95,7 +97,8 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getChapters(cursor, chapterName, revelation)` | `/quran/chapters` |
 | `getMinimalChapters()` | `/quran/chapters?all=1&minimal=1` |
 | `getVerses(chapterSlug, cursor)` | `/quran/chapters/{slug}/verses` |
-| `getHadithBooks(cursor)` | `/hadith/books` |
+| `getHadithCollections(type)` | `/hadith/collections`, all pages; leaves out collections without books |
+| `getHadithBooks(type, collectionSlug)` | `/hadith/books?type=…&collection=…`, all pages |
 | `getHadithChapters(bookSlug, cursor)`, `searchHadithChapters(bookSlug, name)` | `/hadith/books/{slug}/chapters` |
 | `getHadithChaptersMinimal(bookSlug)` | `/hadith/books/{slug}/chapters?all=1&minimal=1` |
 | `getHadiths(bookSlug, chapterSlug, cursor)` | `/hadith/books/{slug}/chapters/{slug}/hadiths` |
@@ -105,10 +108,11 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getLessonDetails(slug)` | `/lessons/{slug}` |
 
 - **Paging is by cursor.** Pass `meta.next_cursor` as `cursor`. There is no page number and no total. Pages load more on scroll. When you add a batch, drop items whose `id` is already there.
-- A filter in the browser sees only what is loaded so far. Filter through the API where it has a parameter, as `QuranPage` does (with a 300 ms pause while typing). `CoursesPage` and `HadithBooksPage` filter in the browser.
+- A filter in the browser sees only what is loaded so far. Filter through the API where it has a parameter, as `QuranPage` does (with a 300 ms pause while typing). `CoursesPage` filters in the browser. So do the lists of hadith collections and books, which load everything first.
 - **Lists nest differently**: `data` for Quran chapters, hadith books and courses; `chapters.data` for hadith chapters; `verses.data` for verses and hadiths. Hadiths and verses also bring `book` and `chapter`. A single hadith is an array with one item.
 - **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404.
 - With `minimal=1` the name is in `title` and `translation` instead of `translations`.
+- The slug of a hadith book is `{type}-{collection}-{number}`, such as `sunnah-bukhari-1`. `getScreen()` reads the collection from it for the back arrow.
 - `hadith_number` and `chapter_number` are **text** (`8 a`, `5B`), can repeat in a book, and `hadith_number` can be null. Use `id` as React key and `slug` in links. Never do arithmetic with them.
 - `status` of a hadith is its grading, such as "Sahih".
 - A "module" of a course is a chapter, with `lessons` in it.
@@ -202,9 +206,8 @@ Do not build on these as if they worked, and do not describe them as finished.
 Do not fix these silently: ask the owner first.
 
 **Hadith pages still expect the old API**
-- Filters, badges and the header use `status`, `group`, `writer` and `life_span` of a book, which the API no longer sends. So every category except "All Collections" is empty, every badge says "Hadith Comp.", and the book header shows no writer.
-- Collections (`/hadith/collections`: Bukhari, Muslim, with the writer) are not used. `/hadith` lists the books of all collections together, such as "Revelation", under the title "Canonical Hadith Collections".
-- A book without chapters opens an empty page: no screen uses `/hadith/books/{slug}/hadiths`, which lists its hadiths.
+- The header of `HadithChaptersPage` uses `status`, `group`, `writer` and `life_span` of a book, which the API no longer sends, so it shows no writer.
+- A book without chapters (all books of the types `hadith` and `other`, and some of `sunnah`) opens an empty page: no screen uses `/hadith/books/{slug}/hadiths`, which lists its hadiths.
 - The number search accepts digits only, so `8 a` is treated as a chapter name.
 
 **Links and data**
