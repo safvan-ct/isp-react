@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { countOf } from "../services/countOf";
 
 const ICONS = {
 	"fundamentals-of-islam": "bi-stars",
@@ -13,9 +14,6 @@ const LEVEL_ICONS = {
 	intermediate: "bi-journal-text",
 	advanced: "bi-mortarboard-fill",
 };
-
-const countOf = (number, unit) =>
-	number > 0 ? `${number} ${unit}${number === 1 ? "" : "s"}` : "";
 
 /**
  * A course in the list.

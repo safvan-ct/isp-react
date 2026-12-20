@@ -173,7 +173,7 @@ Do not build on these as if they worked, and do not describe them as finished.
 | Lesson audio (`LearningPage`) | A short beep and a message |
 | Bookmarks (Quran) | Lost when the page is left |
 | Tafsir (`SurahPage`) | The API has none: a "coming soon" text under the heading "Tafsir Ibn Kathir". The button is switched off in the code |
-| Donations (navbar, `CourseDetailsPage`) | No payment and no `/donate` page. "1,280+ Persons Funded" and "0% Admin Fee" are fixed text |
+| Donations (navbar) | No payment and no `/donate` page. The course page has no donation box until there is one |
 | Track pages | Fixed text from `mockData.js` |
 
 ## 11. Checklists
@@ -214,10 +214,10 @@ Do not build on these as if they worked, and do not describe them as finished.
 Do not fix these silently: ask the owner first.
 
 **Links and data**
-- `/donate` (navbar, "More" sheet, course page) and `/courses/view/…` (track page) have no route and lead to the home page.
+- `/donate` (navbar, "More" sheet) and `/courses/view/…` (track page) have no route and lead to the home page.
 - `LearningPage` opens a lesson by its slug alone. Slugs are unique only inside a chapter, so a repeated one can show the lesson of another course.
 
 **Code**
-- `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML from the CMS, without cleaning. The tutor chat does the same with what the visitor types. Never use it for other input.
+- `dangerouslySetInnerHTML` shows the course objectives and the lesson notes as raw HTML; the API cleans both (`CleanHtml`). The tutor chat does the same with what the visitor types, without cleaning. Never use it for other input.
 - Repeated code: choosing a translation, loading more on scroll, the language listener.
 - Unused: `fetchMockData` in `apiClient.js`, `coursesCatalog` and `courseModules` in `mockData.js`. `README.md` is the text of the Vite template.
