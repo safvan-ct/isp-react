@@ -18,48 +18,40 @@ const useNearScreen = (ref, active) => {
 	return isNear;
 };
 
+const SEPARATOR = "\u0000";
+
 /**
- * Google translation of the heading and text of a card. A book can have hundreds
- * of cards, so a card is translated only when it comes near the screen.
+ * Google translation of the texts of a card. A book can have hundreds of cards,
+ * so a card is translated only when it comes near the screen.
  *
  * @param {object} ref The element of the card
- * @param {string} heading
- * @param {string} text
+ * @param {string[]} texts An empty text stays empty
  * @param {string} lang "en" gives the texts back unchanged
  * @param {boolean} active False while translations are switched off
- * @returns {{heading: string, text: string, isTranslating: boolean}} The given texts until the translation is there
+ * @returns {{texts: string[], isTranslating: boolean}} In the same order; the given texts until the translation is there
  */
-export default function useMachineTranslation(ref, heading, text, lang, active) {
+export default function useMachineTranslation(ref, texts, lang, active) {
 	const [result, setResult] = useState(null);
 
-	const isWanted = active && lang !== "en" && Boolean(heading || text);
+	// One string, so that a new array with the same texts is not translated again
+	const source = texts.join(SEPARATOR);
+	const isWanted = active && lang !== "en" && texts.some(Boolean);
 	const isNear = useNearScreen(ref, isWanted);
-	const isReady =
-		result?.lang === lang &&
-		result.source.heading === heading &&
-		result.source.text === text;
+	const isReady = result?.lang === lang && result.source === source;
 	const isTranslating = isWanted && isNear && !isReady;
 
 	useEffect(() => {
 		if (!isTranslating) return;
 		let ignore = false;
-		Promise.all([translateText(heading, lang), translateText(text, lang)]).then(
-			([newHeading, newText]) => {
-				if (ignore) return;
-				setResult({
-					lang,
-					source: { heading, text },
-					heading: newHeading,
-					text: newText,
-				});
-			},
-		);
+		Promise.all(
+			source.split(SEPARATOR).map((text) => translateText(text, lang)),
+		).then((translated) => {
+			if (!ignore) setResult({ lang, source, texts: translated });
+		});
 		return () => {
 			ignore = true;
 		};
-	}, [isTranslating, heading, text, lang]);
+	}, [isTranslating, source, lang]);
 
-	return isReady && isWanted
-		? { heading: result.heading, text: result.text, isTranslating }
-		: { heading, text, isTranslating };
+	return { texts: isReady && isWanted ? result.texts : texts, isTranslating };
 }

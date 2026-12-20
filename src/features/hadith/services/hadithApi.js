@@ -34,6 +34,15 @@ const toBook = (item) => ({
   hadithEnd: item.hadith_end,
 });
 
+/** Words that already say that somebody passed the hadith on. */
+const NARRATION = /narrat|report|relat|said|says|told|authority|transmit|heard|quot|asked|inform/i;
+
+/** "Narrated 'Umar bin Al-Khattab:" without the colon; a bare name becomes "Narrated by ...". */
+const cleanNarrator = (text) => {
+  const narrator = (text || '').replace(/[\s:,]+$/, '').trim();
+  return !narrator || NARRATION.test(narrator) ? narrator : `Narrated by ${narrator}`;
+};
+
 const toHadith = (item) => {
   const translation = pickTranslation(item.translations);
   return {
@@ -45,7 +54,7 @@ const toHadith = (item) => {
     grade: translation?.status || item.status || '',
     heading: item.heading || '',
     text: item.text || '',
-    narrator: translation?.narrator || '',
+    narrator: cleanNarrator(translation?.narrator),
     translatedHeading: translation?.heading || '',
     translation: translation?.text || '',
   };

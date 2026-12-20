@@ -25,10 +25,9 @@ export default function ChapterHeading({
 	const rootRef = useRef(null);
 	const { name = "", intro = "", arabicName, arabicIntro, hadithCount } = chapter || {};
 	const {
-		heading: shownName,
-		text: shownIntro,
+		texts: [shownName, shownIntro],
 		isTranslating,
-	} = useMachineTranslation(rootRef, name, intro, lang, showTranslation);
+	} = useMachineTranslation(rootRef, [name, intro], lang, showTranslation);
 	// A chapter without Arabic keeps its name when translations are switched off
 	const showName = name && (showTranslation || !arabicName);
 

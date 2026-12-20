@@ -14,13 +14,11 @@ export default function HadithCard({
 	const rootRef = useRef(null);
 	const [isCopied, setIsCopied] = useState(false);
 	const {
-		heading,
-		text: translation,
+		texts: [narrator, heading, translation],
 		isTranslating,
 	} = useMachineTranslation(
 		rootRef,
-		hadith.translatedHeading,
-		hadith.translation,
+		[hadith.narrator, hadith.translatedHeading, hadith.translation],
 		lang,
 		showTranslation,
 	);
@@ -28,9 +26,10 @@ export default function HadithCard({
 	const isSplit = isSideBySide && hasTranslation;
 
 	const handleCopy = () => {
-		const { narrator } = hadith;
 		navigator.clipboard.writeText(
-			`${narrator ? `Narrator: ${narrator}\n` : ""}${hadith.translation || hadith.text}`,
+			[hadith.narrator, hadith.translation || hadith.text]
+				.filter(Boolean)
+				.join("\n"),
 		);
 		setIsCopied(true);
 		setTimeout(() => setIsCopied(false), 2000);
@@ -90,13 +89,14 @@ export default function HadithCard({
 					</button>
 				</div>
 
-				{hadith.narrator && (
+				{showTranslation && narrator && (
 					<div className="mb-3">
-						<span className="isnad-pill">
+						<span
+							className="isnad-pill"
+							style={{ fontSize: `${translationSize * 0.9}px` }}
+						>
 							<i className="bi bi-diagram-3-fill"></i>
-							<span>
-								Narrator: <strong>{hadith.narrator}</strong>
-							</span>
+							<span>{narrator}</span>
 						</span>
 					</div>
 				)}
