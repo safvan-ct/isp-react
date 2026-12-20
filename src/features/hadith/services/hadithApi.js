@@ -128,6 +128,24 @@ export const getBookHadiths = async (bookSlug, cursor = null, perPage = 20) => {
 };
 
 /**
+ * One hadith of a book. A number is text, such as "8 a"; when it repeats, the first one.
+ * In all languages, so that English is there when the language of the visitor is not.
+ */
+export const getHadith = async (bookSlug, number) => {
+  try {
+    const response = await apiClient.get(
+      `/hadith/books/${bookSlug}/hadiths/${encodeURIComponent(number)}`,
+      { params: { translation: null } }
+    );
+    const { book, verses } = response.data;
+    return { book: toBook(book), hadith: toHadith(verses.data[0]) };
+  } catch (error) {
+    console.error(`Error fetching hadith #${number} of book ${bookSlug}:`, error);
+    throw error;
+  }
+};
+
+/**
  * Find a hadith in any book of a collection, or null. A number is text, such as "8 a".
  * When several books have the number, the book `bookSlug` comes first.
  *

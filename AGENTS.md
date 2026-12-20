@@ -102,10 +102,12 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getChapters(cursor, chapterName, revelation)` | `/quran/chapters` |
 | `getMinimalChapters()` | `/quran/chapters?all=1&minimal=1` |
 | `getVerses(chapterSlug, cursor)` | `/quran/chapters/{slug}/verses` |
+| `getVerse(chapterSlug, number)` | `/quran/chapters/{slug}/verses/{number}` |
 | `getHadithCollections(type)` | `/hadith/collections`, all pages; leaves out collections without books |
 | `getHadithBooks(type, collectionSlug)` | `/hadith/books?type=…&collection=…`, all pages |
 | `getHadithChapters(bookSlug)` | `/hadith/books/{slug}/chapters?all=1`, in all languages: the Arabic name and introduction are in the `ar` translation |
 | `getBookHadiths(bookSlug, cursor, perPage)` | `/hadith/books/{slug}/hadiths`, in all languages: the Arabic name of the book is its `ar` translation |
+| `getHadith(bookSlug, number)` | `/hadith/books/{slug}/hadiths/{number}` |
 | `findHadith(collection, number, bookSlug)` | `/hadith/collections/{type}/{slug}/hadiths/{number}?book=…`: from any book of the collection |
 | `getCourses({cursor, translation, search, type})` | `/courses` |
 | `getCourseDetails(slug)` | `/courses/{slug}` |
@@ -116,7 +118,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - **Lists nest differently**: `data` for Quran chapters, hadith books and courses; `chapters.data` for hadith chapters; `verses.data` for verses and hadiths. Hadiths and verses also bring `book` and `chapter`. A single hadith is an array with one item.
 - **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404.
 - With `minimal=1` the name is in `title` and `translation` instead of `translations`.
-- A link can open a page at one place, through the state of the router: `{ verseNumber }` for `/quran/:surahSlug`, `{ hadithId }` for `/hadith/:bookSlug`. The page loads on until it is there. The sources of a lesson do this.
+- A link can open a page at one place, through the state of the router: `{ verseNumber }` for `/quran/:surahSlug`, `{ hadithId }` for `/hadith/:bookSlug`. The page loads on until it is there. The popup of a lesson source does this (`SourceDialog`, content from `lessonSources.js`).
 - `translations` of a lesson reference is a list: `{lang, title, text}`.
 - The slug of a hadith book is `{type}-{collection}-{number}`, such as `sunnah-bukhari-1`. `getScreen()` reads the collection from it for the back arrow.
 - The order on the site is collection → book → hadiths. Chapters are only headings inside the list of a book, because most hold one or two hadiths and many books have none. `useBookHadiths().loadUntil(test)` loads on until a hadith is there, for jumps to a chapter or number.
@@ -133,13 +135,14 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
 - Buttons and headings are English only. There is no translation file.
-- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API, and `translateText.js` does it for both. Both pages start in the language of the site, and a text that the API already has in that language is not sent to Google. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen; `CoursesPage` translates title and description of all loaded courses, because its search looks in them.
+- The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API, and `translateText.js` does it for both. Both pages start in the language of the site, and a text that the API already has in that language is not sent to Google. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen; `CoursesPage` translates title and description of all loaded courses, because its search looks in them. The popup of a lesson source translates a hadith that is not there in the language of the site, and says so.
 
 ## 8. Styles
 
-- **Bootstrap 5.3 CSS and Bootstrap Icons** (`bi bi-…`) from a CDN. The JavaScript of Bootstrap is **not** loaded: `data-bs-toggle` does nothing, so open and close menus, modals and accordions with React state.
+- **Bootstrap 5.3 CSS and Bootstrap Icons** (`bi bi-…`) from a CDN. The JavaScript of Bootstrap is **not** loaded: `data-bs-toggle` does nothing, so open and close menus, modals and accordions with React state. For a modal use `<dialog>` with `showModal()`, as `SourceDialog` does.
 - There is no Tailwind. Some classes in the code look like it (`space-y-3`, `gap-1.5`, `max-w-md`) and may do nothing.
 - Colours are variables in `global.css`. Use them, not new hex values: `--desert-sand` (page), `--desert-sand-card`, `--desert-dune` (borders), `--desert-gold`, `--desert-gold-hover`, `--desert-terracotta` (accent), `--desert-night` (text), `--desert-muted`.
+- Fonts come from Google (`index.html`): Plus Jakarta Sans, Noto Sans Malayalam and Noto Sans Devanagari (Hindi), all three in `--font-body`, and Amiri for Arabic.
 - Arabic text: `className="font-quranic"` (or `var(--font-quranic)`) with `dir="rtl"`.
 - Buttons: `btn-desert-primary`, `btn-desert-outline`.
 - `global.css` is one file with a section per page, such as "QURAN-VS" for the surah page and "LMS LEARNING" for the lesson page. All rules are global, and some classes are defined more than once (`.search-input-group`, `.filter-btn`): search for a class before you change or reuse it.

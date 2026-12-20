@@ -46,6 +46,38 @@ export const getChapters = async (
 	}
 };
 
+/** A surah and its verses, as the API sends them with verses. */
+const toChapter = (chapter, lang) => {
+	const translation =
+		chapter.translations?.find((t) => t.lang === lang) || chapter.translations?.[0] || {};
+	return {
+		id: chapter.id,
+		slug: chapter.slug,
+		name: chapter.translation || translation.name || chapter.slug,
+		englishName: chapter.title || translation.name_tr || "",
+		type: chapter.revelation || "Meccan",
+		versesCount: chapter.no_of_verses || 0,
+		arabicName: chapter.name || "",
+		juz: chapter.juz || 1,
+	};
+};
+
+const toVerse = (verse, lang) => {
+	const translation =
+		verse.translations?.find((t) => t.lang === lang) || verse.translations?.[0] || {};
+	return {
+		verseKey: `${verse.quran_chapter_id}:${verse.number_in_chapter}`,
+		number_in_chapter: verse.number_in_chapter || 1,
+		juz: verse.juz || 1,
+		page: verse.page || 1,
+		arabic: verse.text || "",
+		transliteration: translation.text_romanized || "",
+		translation: translation.text || "",
+		tafsir:
+			verse.tafsir || "Commentary and study notes for this verse are coming soon.",
+	};
+};
+
 export const getVerses = async (chapterSlug, cursor = "") => {
 	if (!chapterSlug) return { verses: [], chapter: null, nextCursor: null };
 	const lang = getSiteLanguage();
@@ -55,51 +87,30 @@ export const getVerses = async (chapterSlug, cursor = "") => {
 			`/quran/chapters/${chapterSlug}/verses`,
 			{ params },
 		);
-		const backendChapter = response.data.chapter || {};
-		const backendVerses = response.data.verses?.data || [];
-
-		const translation =
-			backendChapter.translations?.find((t) => t.lang === lang) ||
-			backendChapter.translations?.[0] ||
-			{};
-		const mappedChapter = {
-			id: backendChapter.id,
-			slug: backendChapter.slug,
-			name:
-				backendChapter.translation || translation.name || backendChapter.slug,
-			englishName: backendChapter.title || translation.name_tr || "",
-			type: backendChapter.revelation || "Meccan",
-			versesCount: backendChapter.no_of_verses || 0,
-			arabicName: backendChapter.name || "",
-			juz: backendChapter.juz || 1,
-		};
-
-		const mappedVerses = backendVerses.map((verse) => {
-			const vTrans =
-				verse.translations?.find((t) => t.lang === lang) ||
-				verse.translations?.[0] ||
-				{};
-			return {
-				verseKey: `${verse.quran_chapter_id}:${verse.number_in_chapter}`,
-				number_in_chapter: verse.number_in_chapter || 1,
-				juz: verse.juz || 1,
-				page: verse.page || 1,
-				arabic: verse.text || "",
-				transliteration: vTrans.text_romanized || "",
-				translation: vTrans.text || "",
-				tafsir:
-					verse.tafsir ||
-					"Commentary and study notes for this verse are coming soon.",
-			};
-		});
-
 		return {
-			chapter: mappedChapter,
-			verses: mappedVerses,
+			chapter: toChapter(response.data.chapter || {}, lang),
+			verses: (response.data.verses?.data || []).map((verse) => toVerse(verse, lang)),
 			nextCursor: response.data.verses?.meta?.next_cursor || null,
 		};
 	} catch (error) {
 		console.error(`Error fetching verses for chapter ${chapterSlug}:`, error);
+		throw error;
+	}
+};
+
+/** One verse by its number in the surah. */
+export const getVerse = async (chapterSlug, number) => {
+	const lang = getSiteLanguage();
+	try {
+		const response = await apiClient.get(
+			`/quran/chapters/${chapterSlug}/verses/${number}`,
+		);
+		return {
+			chapter: toChapter(response.data.chapter, lang),
+			verse: toVerse(response.data.verses.data[0], lang),
+		};
+	} catch (error) {
+		console.error(`Error fetching verse ${number} of ${chapterSlug}:`, error);
 		throw error;
 	}
 };
