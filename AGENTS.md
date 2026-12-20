@@ -47,6 +47,7 @@ src/hooks/useSavedNumber.js        a number remembered in the browser (text size
 src/hooks/useAudioPlayer.js        what that player is doing
 src/services/apiClient.js          the axios instance
 src/services/siteLanguage.js       the language of the visitor
+src/services/siteUpdate.js         finds a newer build online; useSiteUpdate.js loads it at the start or at a page change
 src/services/audioPlayer.js        the one player of recitations; it goes on when the page changes
 src/services/mockData.js           fixed texts for the track pages
 src/styles/global.css              all styles

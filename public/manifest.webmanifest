@@ -3,7 +3,7 @@
   "name": "Al-Athar",
   "short_name": "Al-Athar",
   "description": "Quran, Hadith and Islamic courses",
-  "start_url": "/",
+  "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F7F3EB",

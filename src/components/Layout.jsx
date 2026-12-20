@@ -5,12 +5,14 @@ import Footer from "./Footer";
 import BottomNav from "./BottomNav";
 import AudioPlayerBar from "./AudioPlayerBar";
 import useScrollToTop from "../hooks/useScrollToTop";
+import useSiteUpdate from "../hooks/useSiteUpdate";
 
 export default function Layout() {
 	const [showBackToTop, setShowBackToTop] = useState(false);
 
 	// Execute scroll-to-top handler on path changes
 	useScrollToTop();
+	useSiteUpdate();
 
 	useEffect(() => {
 		const handleScroll = () => setShowBackToTop(window.scrollY > 400);
