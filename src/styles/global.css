@@ -54,6 +54,17 @@ body {
 /* =======================================================
        HEADER / NAVBAR
        ======================================================= */
+:root {
+    /* Height of the navbar on desktop. Below 992px the bars use --app-bar-h */
+    --nav-h: 80px;
+}
+
+@media (min-width: 992px) {
+    .navbar-desert {
+        height: var(--nav-h);
+    }
+}
+
 .navbar-desert {
     background: rgba(247, 243, 235, 0.92);
     backdrop-filter: blur(10px);
@@ -515,7 +526,7 @@ footer a:hover {
 /* Sticky Navigation Bar for Course Sections */
 .sticky-course-nav {
     position: sticky;
-    top: 73px;
+    top: var(--nav-h);
     z-index: 1020;
     background: var(--desert-sand-card);
     border-bottom: 1px solid var(--desert-dune);
@@ -994,7 +1005,7 @@ footer a:hover {
 /* Breadcrumbs */
 .sticky-reader-bar {
     position: sticky;
-    top: 63px;
+    top: var(--nav-h);
     z-index: 1040 !important;
     background: var(--desert-sand-card) !important;
     border-bottom: 1px solid var(--desert-dune);
@@ -1002,19 +1013,9 @@ footer a:hover {
     transition: top 0.2s ease;
 }
 
-@media (min-width: 992px) {
-    .sticky-reader-bar {
-        top: 72px;
-    }
-
-    .sticky-filter-bar {
-        top: 72px;
-    }
-}
-
 .sticky-filter-bar {
     position: sticky;
-    top: 72px;
+    top: var(--nav-h);
     z-index: 1010;
     background-color: var(--desert-sand) !important;
     border-bottom: 1px solid rgba(194, 150, 83, 0.15);
@@ -1121,7 +1122,7 @@ footer a:hover {
 @media (min-width: 992px) {
     /* Jumps stop below the navbar and the reader bar */
     .hadith-entry {
-        scroll-margin-top: 140px;
+        scroll-margin-top: calc(var(--nav-h) + 68px);
     }
 
     .chapter-sheet {
@@ -1226,6 +1227,50 @@ footer a:hover {
     min-width: 2rem;
     color: var(--desert-terracotta);
     font-weight: 700;
+}
+
+.find-hadith {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 220px;
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--desert-dune);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(31, 27, 22, 0.12);
+}
+
+.find-hadith .form-control,
+.find-hadith button {
+    height: 34px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.find-hadith .form-control,
+.chapter-sheet-search .form-control {
+    border-color: var(--desert-dune);
+}
+
+.find-hadith .form-control:focus,
+.chapter-sheet-search .form-control:focus {
+    border-color: var(--desert-terracotta);
+    box-shadow: 0 0 0 1px var(--desert-terracotta);
+}
+
+.find-hadith button {
+    flex-shrink: 0;
+    padding: 0 0.85rem;
+    border: 0;
+    background: var(--desert-terracotta);
+    color: #fff;
+    font-weight: 600;
+}
+
+.find-hadith button:disabled {
+    opacity: 0.7;
 }
 
 /* A page is loading, or a jump failed */
@@ -1431,7 +1476,7 @@ footer a:hover {
     border-bottom: 1px solid var(--desert-dune);
     padding: 0.65rem 1rem;
     position: sticky;
-    top: 73px;
+    top: var(--nav-h);
     z-index: 1020;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
 }
@@ -1454,8 +1499,8 @@ footer a:hover {
     border-radius: 1.25rem;
     padding: 1.25rem;
     position: sticky;
-    top: 130px;
-    max-height: calc(100vh - 140px);
+    top: calc(var(--nav-h) + 57px);
+    max-height: calc(100vh - var(--nav-h) - 67px);
     overflow-y: auto;
     overflow-x: hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
@@ -3042,6 +3087,7 @@ footer a:hover {
 
     /* The open sheet dims the whole bar, also the button beside it */
     .reader-page .position-relative:has(> .surah-select-dropdown),
+    .reader-page .position-relative:has(> .find-hadith),
     .reader-page .position-relative:has(> .settings-dropdown) {
         z-index: 1051 !important;
     }
@@ -3056,6 +3102,25 @@ footer a:hover {
     .reader-title {
         padding-left: 0.25rem;
         font-size: 1.1rem;
+    }
+
+    /* Hangs from the bar; the wide shadow dims the page, as with the sheets */
+    .find-hadith {
+        position: fixed;
+        inset: var(--app-bar-h) 0 auto;
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 0.75rem;
+        border: 0;
+        border-radius: 0 0 16px 16px;
+        box-shadow: 0 0 0 200vmax rgba(31, 27, 22, 0.5);
+    }
+
+    /* Larger for fingers */
+    .find-hadith .form-control,
+    .find-hadith button {
+        height: 42px;
     }
 
     .reader-status {

@@ -30,8 +30,6 @@ const toBook = (item) => ({
   collection: item.collection || null,
   chapterCount: item.chapter_count || 0,
   hadithCount: item.hadith_count || 0,
-  hadithStart: item.hadith_start,
-  hadithEnd: item.hadith_end,
 });
 
 /** Words that already say that somebody passed the hadith on. */
@@ -119,20 +117,22 @@ export const getBookHadiths = async (bookSlug, cursor = null, perPage = 20) => {
 };
 
 /**
- * The id of the first hadith with this number in the book, or null. A number is text, such as "8 a".
- * Some books have no plain "8", only "8 a", "8 b", ...: then 8 gives "8 a".
+ * Find a hadith in any book of a collection, or null. A number is text, such as "8 a".
+ * When several books have the number, the book `bookSlug` comes first.
+ *
+ * @returns {Promise<{id: number, bookSlug: string}|null>}
  */
-export const findHadithId = async (bookSlug, number) => {
+export const findHadith = async (collection, number, bookSlug) => {
   try {
     const response = await apiClient.get(
-      `/hadith/books/${bookSlug}/hadiths/${encodeURIComponent(number)}`
+      `/hadith/collections/${collection.type}/${collection.slug}/hadiths/${encodeURIComponent(number)}`,
+      { params: { book: bookSlug } }
     );
-    return response.data.verses?.data?.[0]?.id ?? null;
+    const { book, verses } = response.data;
+    return { id: verses.data[0].id, bookSlug: book.slug };
   } catch (error) {
-    if (error.response?.status === 404) {
-      return /^\d+$/.test(number) ? findHadithId(bookSlug, `${number} a`) : null;
-    }
-    console.error(`Error fetching hadith #${number} for ${bookSlug}:`, error);
+    if (error.response?.status === 404) return null;
+    console.error(`Error fetching hadith #${number} of ${collection.slug}:`, error);
     throw error;
   }
 };

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import useSavedNumber from "../../../hooks/useSavedNumber";
 import ChapterHeading from "../components/ChapterHeading";
 import ChapterSheet from "../components/ChapterSheet";
+import FindHadith from "../components/FindHadith";
 import HadithCard from "../components/HadithCard";
 import HadithSettings from "../components/HadithSettings";
 import { useBookHadiths, useHadithChapters } from "../hooks/useHadith";
@@ -20,10 +21,13 @@ function TapOutside({ onClose }) {
 
 /**
  * All hadiths of a book in one list, with the chapter names as headings.
- * With a chapter in the address it opens at that chapter.
+ * With a chapter in the address it opens at that chapter; with `hadithId` in the
+ * router state, at that hadith.
  */
 export default function HadithDetailPage() {
 	const { bookSlug, chapterSlug } = useParams();
+	const location = useLocation();
+	const navigate = useNavigate();
 	const chapters = useHadithChapters(bookSlug);
 	const {
 		hadiths,
@@ -36,7 +40,7 @@ export default function HadithDetailPage() {
 		loadMore,
 	} = useBookHadiths(bookSlug);
 
-	const [openPanel, setOpenPanel] = useState(null); // "chapters" | "settings"
+	const [openPanel, setOpenPanel] = useState(null); // "chapters" | "find" | "settings"
 	const [target, setTarget] = useState(null); // the hadith to scroll to
 	const [jumpError, setJumpError] = useState(false);
 
@@ -74,6 +78,24 @@ export default function HadithDetailPage() {
 		startedAtRef.current = startChapterId;
 		jumpTo((h) => h.chapterId === startChapterId);
 	});
+
+	// The hadith that "Find" was looking for, in a book that it has just opened
+	const startHadithId = location.state?.hadithId;
+	const startKeyRef = useRef(null);
+	useEffect(() => {
+		if (!startHadithId || loading || startKeyRef.current === location.key) return;
+		startKeyRef.current = location.key;
+		jumpTo((h) => h.id === startHadithId, true);
+	});
+
+	const openHadith = (hadith) => {
+		if (hadith.bookSlug === bookSlug) {
+			jumpTo((h) => h.id === hadith.id, true);
+			return;
+		}
+		setOpenPanel(null);
+		navigate(`/hadith/${hadith.bookSlug}`, { state: { hadithId: hadith.id } });
+	};
 
 	// Load more near the end of the list
 	const endRef = useRef(null);
@@ -138,31 +160,48 @@ export default function HadithDetailPage() {
 					<div className="reader-title text-truncate">{title}</div>
 
 					<div className="d-flex align-items-center gap-lg-2 flex-shrink-0">
+						{chapters.length > 0 && (
+							<div className="position-relative" style={{ zIndex: 1050 }}>
+								{openPanel === "chapters" && (
+									<TapOutside onClose={() => setOpenPanel(null)} />
+								)}
+								<button
+									type="button"
+									className="reader-btn"
+									aria-label="Chapters"
+									aria-expanded={openPanel === "chapters"}
+									onClick={() => togglePanel("chapters")}
+								>
+									<i className="bi bi-list-ul me-1"></i>
+									<span>Chapters</span>
+								</button>
+								{openPanel === "chapters" && (
+									<ChapterSheet
+										chapters={chapters}
+										onSelect={(chapter) =>
+											jumpTo((h) => h.chapterId === chapter.id)
+										}
+									/>
+								)}
+							</div>
+						)}
+
 						<div className="position-relative" style={{ zIndex: 1050 }}>
-							{openPanel === "chapters" && (
+							{openPanel === "find" && (
 								<TapOutside onClose={() => setOpenPanel(null)} />
 							)}
 							<button
 								type="button"
 								className="reader-btn"
-								aria-label={chapters.length > 0 ? "Chapters and search" : "Search"}
-								aria-expanded={openPanel === "chapters"}
-								onClick={() => togglePanel("chapters")}
+								aria-label="Find hadith by number"
+								aria-expanded={openPanel === "find"}
+								onClick={() => togglePanel("find")}
 							>
-								<i
-									className={`bi ${chapters.length > 0 ? "bi-list-ul" : "bi-search"} me-1`}
-								></i>
-								<span>{chapters.length > 0 ? "Chapters" : "Find"}</span>
+								<i className="bi bi-search me-1"></i>
+								<span>Find</span>
 							</button>
-							{openPanel === "chapters" && (
-								<ChapterSheet
-									book={book}
-									chapters={chapters}
-									onSelectChapter={(chapter) =>
-										jumpTo((h) => h.chapterId === chapter.id)
-									}
-									onSelectHadith={(id) => jumpTo((h) => h.id === id, true)}
-								/>
+							{openPanel === "find" && (
+								<FindHadith book={book} onFound={openHadith} />
 							)}
 						</div>
 

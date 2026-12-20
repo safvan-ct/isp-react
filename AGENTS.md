@@ -100,7 +100,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 | `getHadithBooks(type, collectionSlug)` | `/hadith/books?type=…&collection=…`, all pages |
 | `getHadithChapters(bookSlug)` | `/hadith/books/{slug}/chapters?all=1`, in all languages: the Arabic name and introduction are in the `ar` translation |
 | `getBookHadiths(bookSlug, cursor, perPage)` | `/hadith/books/{slug}/hadiths` |
-| `findHadithId(bookSlug, number)` | `/hadith/books/{slug}/hadiths/{number}` |
+| `findHadith(collection, number, bookSlug)` | `/hadith/collections/{type}/{slug}/hadiths/{number}?book=…`: from any book of the collection |
 | `getCourses({cursor, translation, search, type})` | `/courses` |
 | `getCourseDetails(slug)` | `/courses/{slug}` |
 | `getLessonDetails(slug)` | `/lessons/{slug}` |
@@ -135,7 +135,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - Arabic text: `className="font-quranic"` (or `var(--font-quranic)`) with `dir="rtl"`.
 - Buttons: `btn-desert-primary`, `btn-desert-outline`.
 - `global.css` is one file with a section per page, such as "QURAN-VS" for the surah page and "LMS LEARNING" for the lesson page. All rules are global, and some classes are defined more than once (`.search-input-group`, `.filter-btn`): search for a class before you change or reuse it.
-- The navbar is fixed at the top of the page, and the bars below it have their own `top` and `z-index`. Check them when you change its height.
+- The navbar is fixed at the top of the page, and the bars below it have their own `top` and `z-index`. On desktop its height is `--nav-h`: use `top: var(--nav-h)` for a bar below it, not a number.
 - **Below 992px the site looks like an app**: an app bar with title and back arrow (`Navbar`), a tab bar (`BottomNav`), no footer and no breadcrumbs. Its styles are the section "APP SHELL", which must stay **last** in `global.css`.
   - Place bars with `var(--app-bar-h)` and `var(--tab-bar-h)`; they exist only below 992px and include the safe area of the phone. A fixed item at the bottom must sit above the tab bar.
   - Layers: page bars 1040, tab bar 1045, app bar 1060, sheets and lesson drawer 1065, toast 1100.
