@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import CourseChapters from "../components/CourseChapters";
+import LanguageNote from "../components/LanguageNote";
 import ShareCourse from "../components/ShareCourse";
 import { countOf } from "../services/countOf";
 import { getCourseDetails } from "../services/coursesApi";
@@ -103,6 +104,8 @@ export default function CourseDetailsPage() {
 					</li>
 				</ol>
 			</nav>
+
+			<LanguageNote lang={translation.lang} what="This course" className="mb-3" />
 
 			<section className="course-hero-banner mb-4">
 				{course.arabic_title && (

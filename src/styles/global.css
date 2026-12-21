@@ -256,6 +256,12 @@ footer {
     padding: 4rem 0 2rem 0;
 }
 
+/* Time of the build: compare an installed app with the website */
+.site-version {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
 footer a {
     color: var(--desert-dune);
     text-decoration: none;
@@ -351,6 +357,22 @@ footer a:hover {
     width: 0.8rem;
     height: 0.8rem;
     border-width: 2px;
+}
+
+.language-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--desert-dune);
+    border-radius: 10px;
+    background: var(--desert-sand-card);
+    color: var(--desert-muted);
+    font-size: 0.85rem;
+}
+
+.language-note .bi {
+    color: var(--desert-terracotta);
 }
 
 .courses-count {

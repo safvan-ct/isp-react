@@ -6,6 +6,7 @@ import {
 	getSiteLanguage,
 	setSiteLanguage,
 } from "../services/siteLanguage";
+import { getSiteVersion } from "../services/siteVersion";
 
 export default function Footer() {
 	const { pathname } = useLocation();
@@ -139,6 +140,7 @@ export default function Footer() {
 						Authentic curriculums, certified scholars, and traditional sacred
 						knowledge tracks.
 					</p>
+					<p className="site-version mt-2">{getSiteVersion()}</p>
 				</div>
 			</footer>
 		);
@@ -223,7 +225,10 @@ export default function Footer() {
 				</div>
 
 				<div className="border-top border-secondary pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center small opacity-50">
-					<p className="mb-0">© 2026 Al-Athar Portal. All rights reserved.</p>
+					<p className="mb-0">
+						© 2026 Al-Athar Portal. All rights reserved.
+						<span className="site-version ms-2">{getSiteVersion()}</span>
+					</p>
 					<div className="d-flex gap-3 mt-2 mt-sm-0">
 						<a href="#" className="text-white">
 							<i className="bi bi-twitter-x"></i>

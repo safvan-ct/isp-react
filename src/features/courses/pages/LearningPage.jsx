@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import LanguageNote from "../components/LanguageNote";
 import LessonCard from "../components/LessonCard";
 import LessonList from "../components/LessonList";
 import LessonNotes from "../components/LessonNotes";
@@ -146,6 +147,8 @@ export default function LearningPage() {
 					{lesson && (
 						// With the key, the quiz and the notes start again for another lesson
 						<article key={lesson.id}>
+							<LanguageNote lang={lang} what="This lesson" className="mb-3" />
+
 							<header className="course-hero-banner mb-3">
 								{course.data?.arabic_title && (
 									<div className="course-hero-watermark" dir="rtl" aria-hidden="true">

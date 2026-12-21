@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import ListSearch from "../../../components/ListSearch";
 import CourseCard from "../components/CourseCard";
+import LanguageNote from "../components/LanguageNote";
 import { getCourses } from "../services/coursesApi";
 import { getSiteLanguage } from "../../../services/siteLanguage";
 import { translateText } from "../../../services/translateText";
@@ -40,6 +41,7 @@ export default function CoursesPage() {
 	// Courses & pagination state
 	const [courses, setCourses] = useState([]);
 	const [nextCursor, setNextCursor] = useState(null);
+	const [listLang, setListLang] = useState(null); // the language the API answered in
 	const [isLoading, setIsLoading] = useState(true);
 	const [isLoadingMore, setIsLoadingMore] = useState(false);
 	const [error, setError] = useState(null);
@@ -60,6 +62,7 @@ export default function CoursesPage() {
 			const lang = getSiteLanguage();
 			const res = await getCourses({ translation: lang });
 			setCourses(res.courses);
+			setListLang(res.lang);
 			setNextCursor(res.nextCursor);
 		} catch (err) {
 			console.error("Failed to load courses:", err);
@@ -124,8 +127,7 @@ export default function CoursesPage() {
 
 		setIsLoadingMore(true);
 		try {
-			const lang = getSiteLanguage();
-			const res = await getCourses({ cursor: nextCursor, translation: lang });
+			const res = await getCourses({ cursor: nextCursor, translation: listLang });
 			setCourses((prev) => {
 				const existingIds = new Set(prev.map((c) => c.id || c.slug));
 				const newUnique = (res.courses || []).filter(
@@ -139,7 +141,7 @@ export default function CoursesPage() {
 		} finally {
 			setIsLoadingMore(false);
 		}
-	}, [nextCursor, isLoadingMore, isLoading]);
+	}, [nextCursor, isLoadingMore, isLoading, listLang]);
 
 	// Infinite scroll observer
 	const loadMoreRef = useRef(null);
@@ -309,6 +311,15 @@ export default function CoursesPage() {
 							Retry
 						</button>
 					</div>
+				)}
+
+				{!isLoading && courses.length > 0 && (
+					<LanguageNote
+						lang={listLang}
+						what="This list"
+						isTranslated={selectedLang !== listLang}
+						className="mb-2"
+					/>
 				)}
 
 				{/* The API gives no total, so "+" while there are more to load */}

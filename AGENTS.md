@@ -48,6 +48,7 @@ src/hooks/useAudioPlayer.js        what that player is doing
 src/services/apiClient.js          the axios instance
 src/services/siteLanguage.js       the language of the visitor
 src/services/translateText.js      machine translation in the browser (section 7)
+src/services/siteVersion.js        the time of the build, shown in the footer and the "More" sheet
 src/services/siteUpdate.js         finds a newer build online; useSiteUpdate.js loads it at the start or at a page change
 src/services/audioPlayer.js        the one player of recitations; it goes on when the page changes
 src/services/mockData.js           fixed texts for the track pages
@@ -116,7 +117,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - **Paging is by cursor.** Pass `meta.next_cursor` as `cursor`. There is no page number and no total. Pages load more on scroll. When you add a batch, drop items whose `id` is already there.
 - A filter in the browser sees only what is loaded so far. Filter through the API where it has a parameter, as `QuranPage` does (with a 300 ms pause while typing). `CoursesPage` filters in the browser. So do the lists of hadith collections and books, which load everything first.
 - **Lists nest differently**: `data` for Quran chapters, hadith books and courses; `chapters.data` for hadith chapters; `verses.data` for verses and hadiths. Hadiths and verses also bring `book` and `chapter`. A single hadith is an array with one item.
-- **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404.
+- **Quran and Hadith items have `translations`** (an array, empty when the language is missing). **Course items have `translation`** (one object); a course or lesson without the language is left out, or gives 404. `coursesApi.js` then asks again in English, and `LanguageNote` tells the visitor.
 - With `minimal=1` the name is in `title` and `translation` instead of `translations`.
 - A link can open a page at one place, through the state of the router: `{ verseNumber }` for `/quran/:surahSlug`, `{ hadithId }` for `/hadith/:bookSlug`. The page loads on until it is there. The popup of a lesson source does this (`SourceDialog`, content from `lessonSources.js`).
 - `translations` of a lesson reference is a list: `{lang, title, text}`.
@@ -134,6 +135,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `apiClient` adds `translation=<language>` to every request. A service needs to pass it only to ask for another language, or `translation: null` for all languages.
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
+- Courses and lessons that the API has not got in the language of the visitor come in English, with a note (`LanguageNote`). On the course list, Google then translates titles and descriptions into the language of the visitor.
 - Buttons and headings are English only. There is no translation file.
 - The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API, and `translateText.js` does it for both. Both pages start in the language of the site, and a text that the API already has in that language is not sent to Google. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen; `CoursesPage` translates title and description of all loaded courses, because its search looks in them. The popup of a lesson source translates a hadith that is not there in the language of the site, and says so.
 
@@ -154,6 +156,7 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
   - `.surah-select-dropdown` and `.settings-dropdown` are dropdowns on desktop and sheets on phones and tablets.
   - The surah page (`.surah-reader`) and the page of a hadith book (`.hadith-reader`) share `.reader-page`: the reader bar lies over the app bar, right of the back arrow (layer 1061). Both show a small heading in place of the banner, and their text as a list without cards.
   - The Quran, Hadees and Courses lists have their search (`ListSearch`) over the app bar, right of the title (layer 1061), and their filters in a sticky bar, `app-list-bar`. Their banner and its search field show on desktop only, with the same state.
+- The version line (`.site-version`) is the time of `npm run build`, set by `define` in `vite.config.js`. When an installed app shows an older time than the website, it runs an old build.
 - Every page must work on a phone.
 
 ## 9. Saved in the browser

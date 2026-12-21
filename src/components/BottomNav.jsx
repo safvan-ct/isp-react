@@ -6,6 +6,7 @@ import {
 	getSiteLanguage,
 	setSiteLanguage,
 } from "../services/siteLanguage";
+import { getSiteVersion } from "../services/siteVersion";
 
 /** Tab bar at the bottom of phones and tablets, with the "More" sheet. */
 export default function BottomNav() {
@@ -124,6 +125,8 @@ export default function BottomNav() {
 						>
 							<i className="bi bi-heart-fill me-2"></i>Sadaqah & Donate
 						</Link>
+
+						<p className="site-version text-center mt-3 mb-0">{getSiteVersion()}</p>
 					</div>
 				</>
 			)}
