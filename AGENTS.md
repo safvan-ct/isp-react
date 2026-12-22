@@ -136,12 +136,13 @@ The full contract (parameters, fields, errors, limits) is section 8 of `../isp-c
 - `setSiteLanguage()` sends the event `siteLanguageChange` **and reloads the page**.
 - Show a text in this order: language of the visitor, English, first one available, the Arabic name.
 - Courses and lessons that the API has not got in the language of the visitor come in English, with a note (`LanguageNote`). On the course list, Google then translates titles and descriptions into the language of the visitor.
+- On the lesson page, "From the Quran and Sunnah" and "Test yourself" are accordions (`LessonCard collapsible`, a native `<details>`), closed at the start of every lesson (`key={slug}`).
 - Buttons and headings are English only. There is no translation file.
 - The language buttons on `CoursesPage` and `HadithDetailPage` are something else: they send texts from the browser to the free Google Translate address (`translate.googleapis.com`). That is a machine translation, separate from the translations in the API, and `translateText.js` does it for both. Both pages start in the language of the site, and a text that the API already has in that language is not sent to Google. On the hadith page, hadiths and chapter headings use the hook `useMachineTranslation`, which translates a card only when it comes near the screen; `CoursesPage` translates title and description of all loaded courses, because its search looks in them. The popup of a lesson source translates a hadith that is not there in the language of the site, and says so.
 
 ## 8. Styles
 
-- **Bootstrap 5.3 CSS and Bootstrap Icons** (`bi bi-…`) from a CDN. The JavaScript of Bootstrap is **not** loaded: `data-bs-toggle` does nothing, so open and close menus, modals and accordions with React state. For a modal use `<dialog>` with `showModal()`, as `SourceDialog` does.
+- **Bootstrap 5.3 CSS and Bootstrap Icons** (`bi bi-…`) from a CDN. The JavaScript of Bootstrap is **not** loaded: `data-bs-toggle` does nothing, so open and close menus, modals and accordions with React state, or for an accordion a native `<details>` (`LessonCard collapsible`). For a modal use `<dialog>` with `showModal()`, as `SourceDialog` does.
 - There is no Tailwind. Some classes in the code look like it (`space-y-3`, `gap-1.5`, `max-w-md`) and may do nothing.
 - Colours are variables in `global.css`. Use them, not new hex values: `--desert-sand` (page), `--desert-sand-card`, `--desert-dune` (borders), `--desert-gold`, `--desert-gold-hover`, `--desert-terracotta` (accent), `--desert-night` (text), `--desert-muted`.
 - Fonts come from Google (`index.html`): Plus Jakarta Sans, Noto Sans Malayalam and Noto Sans Devanagari (Hindi), all three in `--font-body`, and Amiri for Arabic.

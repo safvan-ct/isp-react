@@ -6,6 +6,7 @@ import LessonList from "../components/LessonList";
 import LessonNotes from "../components/LessonNotes";
 import LessonQuiz from "../components/LessonQuiz";
 import LessonSources from "../components/LessonSources";
+import { countOf } from "../services/countOf";
 import { getCourseDetails, getLessonDetails } from "../services/coursesApi";
 import { getCompletedLessons, saveCompletedLessons } from "../services/progress";
 
@@ -208,12 +209,20 @@ export default function LearningPage() {
 							)}
 
 							{references.length > 0 && (
-								<LessonCard icon="bi-book" title="From the Quran and Sunnah">
+								<LessonCard
+									key={slug}
+									icon="bi-book"
+									title="From the Quran and Sunnah"
+									note={countOf(references.length, "source")}
+									collapsible
+								>
 									<LessonSources references={references} lang={lang} />
 								</LessonCard>
 							)}
 
-							{questions.length > 0 && <LessonQuiz questions={questions} lang={lang} />}
+							{questions.length > 0 && (
+								<LessonQuiz key={slug} questions={questions} lang={lang} />
+							)}
 
 							<LessonCard icon="bi-pencil-square" title="My notes" note="Only on this device">
 								<LessonNotes courseId={courseId} lessonSlug={slug} lessonTitle={title} />

@@ -1819,6 +1819,40 @@ body:has(.audio-player-bar) {
     color: var(--desert-muted);
 }
 
+/* Accordion card (LessonCard collapsible): the title row opens and closes it */
+.lesson-card-toggle > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.lesson-card-toggle > summary::-webkit-details-marker {
+    display: none;
+}
+
+.lesson-card-toggle:not([open]) > summary {
+    margin-bottom: 0;
+}
+
+.lesson-card-toggle > summary:focus-visible {
+    outline: 2px solid var(--desert-dune);
+    outline-offset: 6px;
+    border-radius: 8px;
+}
+
+.lesson-card-chevron {
+    margin-left: 0.25rem;
+    color: var(--desert-muted);
+    transition: transform 0.2s ease;
+}
+
+.lesson-card-title h2 + .lesson-card-chevron {
+    margin-left: auto;
+}
+
+.lesson-card-toggle[open] .lesson-card-chevron {
+    transform: rotate(180deg);
+}
+
 /* Two columns where there is room, else one */
 .lesson-grid {
     display: grid;

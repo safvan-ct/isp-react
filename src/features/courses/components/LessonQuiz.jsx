@@ -22,6 +22,7 @@ export default function LessonQuiz({ questions, lang }) {
 	return (
 		<LessonCard
 			icon="bi-patch-question"
+			collapsible
 			title="Test yourself"
 			note={`${answered} of ${questions.length} answered`}
 		>
